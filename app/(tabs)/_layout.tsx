@@ -70,8 +70,8 @@ export default function TabsLayout() {
             name="demo" // [2]
             options={{
                 title: "Demo",
-                tabBarIcon: ({ color, size, focused }) => (
-                    <Ionicons name={focused ? "people" : "home-outline"} size={size} color={color} />
+                tabBarIcon: ({ size, focused }) => (
+                    <Ionicons name={focused ? "people" : "home-outline"} size={size} color={focused ? warna.primary : warna.textFaint} />
                 ), // [3]
             }}
         />
