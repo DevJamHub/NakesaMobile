@@ -31,13 +31,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Beranda() {
 
     // 2.1: State
-    const [kataKunci, setKataKunci] = useState<string>(""); // [1]
+    const [keyWords, setKataKunci] = useState<string>(""); // [1] //sebelumnya kataKunci
     const [hasilPraktik, setHasilPraktik] = useState<Praktik[]>(praktiks);
 
     // 2.2: Effect Pencarian
     useEffect(() => {
-        setHasilPraktik(cariPraktik(kataKunci));
-    }, [kataKunci]); // [2]
+        setHasilPraktik(cariPraktik(keyWords));
+    }, [keyWords]); // [2]
 
     // 2.3: Function Saat Ditekan
     const pilihKategori = (profesi: Profesi) => {
@@ -61,7 +61,7 @@ export default function Beranda() {
             </View>
 
             {/* 3.2: Kolom Cari */}
-            <SearchBar value={kataKunci} onChangeText={setKataKunci} />{/*[5]*/}
+            <SearchBar value={keyWords} onChangeText={setKataKunci} />{/*[5]*/}
 
             {/* 3.3: Kategori */}
             <View>

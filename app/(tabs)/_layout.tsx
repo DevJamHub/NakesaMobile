@@ -52,6 +52,18 @@ export default function TabsLayout() {
             }}
         />
 
+         {/* ===== Sigit ===== */}
+        {/* 3.2: Tab Demo */}
+        <Tabs.Screen
+            name="demo" // [2]
+            options={{
+                title: "Demo",
+                tabBarIcon: ({ color, size, focused }) => (
+                    <Ionicons name={focused ? "people" : "home-outline"} size={size} color={color} />
+                ), // [3]
+            }}
+        />
+
         {/* ===== Aditya ===== */}
     </Tabs>
     );

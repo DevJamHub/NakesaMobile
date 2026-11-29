@@ -38,6 +38,8 @@ export default function RootLayout() {
                 {/* ===== Sigit ===== */}
                 <Stack.Screen name="praktik/[idPraktik]" options={{ title: "Detail Praktik" }} />
 
+                <Stack.Screen name="demo/demo" options={{title: "Demo MODUL 2"}} />
+
                 {/* ===== Bayhaqy ===== */}
 
                 {/* ===== Aditya ===== */}
