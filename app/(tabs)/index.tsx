@@ -1,7 +1,7 @@
 /* =================== TABLE OF CONTENT =================
 1.1: Import Section
 1.2: Default Function
-    2.1: State
+    2.1: State & Akun
     2.2: Effect Ambil Data Praktik (Modul 3)
     2.3: Effect Pencarian
     2.4: Function Saat Ditekan
@@ -20,7 +20,8 @@
 
 // 1.1: Import Section
 import { EmptyState, JanjiTemuCard, KategoriCard, Memuat, PraktikCard, SearchBar, SectionHeader } from "@/components";
-import { pasien, profesis } from "@/constants";
+import { profesis } from "@/constants";
+import { useAuth } from "@/context/AuthContext";
 import { ambilDaftarPraktik, cariPraktik, getJanjiBerikutnya, namaDepan, sapaan, tampilkanPesan } from "@/functions";
 import { berandaStyles } from "@/styles";
 import type { Praktik, Profesi } from "@/types";
@@ -32,12 +33,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // 1.2: Default Function
 export default function Beranda() {
 
-    // 2.1: State
+    // 2.1: State & Akun
     const [kataKunci, setKataKunci] = useState<string>(""); // [1]
     const [daftarPraktik, setDaftarPraktik] = useState<Praktik[]>([]);
     const [hasilPraktik, setHasilPraktik] = useState<Praktik[]>([]);
     const [sedangMemuat, setSedangMemuat] = useState<boolean>(true);
     const [pesanGagal, setPesanGagal] = useState<string>("");
+    const { user } = useAuth(); // [13]
+    const namaPengguna: string = user?.user_metadata?.full_name ?? "";
 
     // 2.2: Effect Ambil Data Praktik (Modul 3)
     useEffect(() => {
@@ -86,7 +89,9 @@ export default function Beranda() {
 
             {/* 3.1: Sapaan */}
             <View style={berandaStyles.kotakSapaan}>
-                <Text style={berandaStyles.sapaan}>{sapaan()}, {namaDepan(pasien.namaLengkap)} 👋</Text>
+                <Text style={berandaStyles.sapaan}>
+                    {sapaan()}{namaPengguna !== "" ? `, ${namaDepan(namaPengguna)}` : ""} 👋
+                </Text>{/*[14]*/}
                 <Text style={berandaStyles.subSapaan}>Apa yang Anda butuhkan hari ini?</Text>
             </View>
 
@@ -174,4 +179,10 @@ tab Janji Temu dengan router.push("/janji-temu").
 selama memuat, kalau gagal, atau kalau pencarian tidak menemukan apa-apa (lihat [8]).
 Bagian atas dimasukkan ke ListHeaderComponent supaya ikut tergulir. Menaruh FlatList di dalam
 ScrollView memunculkan peringatan merah di Expo Go.
+[13]: Modul 4. useAuth() membaca AuthContext (context/AuthContext.tsx), yaitu data akun yang sedang masuk.
+Karena AuthContext memasang onAuthStateChange, nilai user otomatis berubah saat pengguna masuk atau keluar,
+dan Beranda ikut di-render ulang. full_name disimpan di user_metadata saat daftar (app/(auth)/daftar.tsx).
+?. mencegah error kalau user atau metadata kosong, dan ?? "" memberi teks kosong sebagai pengganti.
+[14]: Sapaan memakai nama depan akun yang sedang masuk, contoh "Selamat pagi, Budi 👋". Kalau nama akun
+kosong, ternary membuat sapaannya tanpa nama: "Selamat pagi 👋" (STANDAR bagian 7).
 =================================================================*/

@@ -1,3 +1,38 @@
+# Tugas Modul 4: Database dan Autentikasi
+
+Modul 4 menambahkan akun. Pengguna harus masuk dulu sebelum bisa membuka app, dan sesinya tetap tersimpan setelah app ditutup. Login Supabase sudah di-merge lewat PR #15. Hasil Modul 1 sampai 3 harus tetap jalan.
+
+Sebelum menjalankan app, salin `.env.example` menjadi `.env`, lalu isi alamat dan kunci Supabase kelompok. File `.env` tidak boleh di-commit (sudah ada di `.gitignore`).
+
+## Yang dinilai saat demo
+
+Alur login dipakai bersama, jadi **semua orang harus bisa menjelaskan keempat kriteria**. Saat demo, tunjuk juga bagian yang ada di file milikmu sendiri.
+
+| Kriteria (bobot) | Letak kode |
+|---|---|
+| Secure Token Storage (5%) | `lib/supabase.ts`: adapter `penyimpananAman` memakai `expo-secure-store` di HP dan `localStorage` di web, lalu dipasang di `createClient(..., { auth: { storage } })` |
+| Supabase Auth Flow: sign up, sign in, sign out, loading (10%) | `app/(auth)/daftar.tsx` (`signUp`), `app/(auth)/masuk.tsx` (`signInWithPassword`), `keluar()` di `context/AuthContext.tsx` (`signOut`). Loading: state `memuat` di Masuk dan Daftar, `isLoading` di AuthContext |
+| Global AuthContext dan real-time session subscription (5%) | `context/AuthContext.tsx`: `createContext`, `getSession()`, `onAuthStateChange()` dengan `unsubscribe()` di cleanup, dan custom hook `useAuth()` |
+| Route Protection Guards (5%) | `PenjagaHalaman` di `app/_layout.tsx`: `useSegments()` dan `router.replace("/masuk")` atau `router.replace("/")` |
+
+| Orang | Bagian di file sendiri |
+|---|---|
+| Sigit | Route guard dan layar memuat sesi di `app/_layout.tsx`. Sapaan Beranda memakai nama akun dari `useAuth()` |
+| Bayhaqy | Halaman Masuk dan Daftar (sign in, sign up, loading), `context/AuthContext.tsx`, `lib/supabase.ts` |
+| Aditya | Profil: nama dan email dari `useAuth()`, tombol `Keluar` → `konfirmasiKeluar(keluar)` → `signOut()` → route guard membawa ke Masuk |
+
+## Persiapan demo
+
+- Kenapa token disimpan di SecureStore, bukan di `constants/` atau state biasa? Apa yang terjadi pada sesi kalau app ditutup lalu dibuka lagi?
+- Kapan `onAuthStateChange` dipanggil? Kenapa perlu `unsubscribe()` di cleanup `useEffect`?
+- Kenapa route guard memakai `router.replace()`, bukan `router.push()`?
+- Apa gunanya `isLoading`? Apa yang terlihat kalau dihapus?
+- Kenapa `useAuth()` tidak bisa dipanggil di `RootLayout` langsung?
+
+Latih modifikasi ini tanpa AI: ubah teks sapaan Beranda kalau nama akun kosong, tampilkan email akun di Beranda, atau tambah halaman yang hanya boleh dibuka setelah masuk.
+
+---
+
 # Tugas Modul 3: Asynchronous dan API Call
 
 Modul 3 mengganti sumber data halaman utama. Data tidak lagi dibaca langsung dari `constants/`, tapi diambil lewat internet dengan `fetch()`. Hasil Modul 1 dan Modul 2 harus tetap jalan. Kalau tugas Modul 2-mu belum selesai, selesaikan dulu (bagian Modul 2 di bawah), baru lanjut ke sini.

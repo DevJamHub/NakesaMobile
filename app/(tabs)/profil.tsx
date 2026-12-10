@@ -36,7 +36,7 @@ export default function HalamanProfil() {
     const [dataPasien, setDataPasien] = useState<Pasien | undefined>(undefined); // [1]
     const [sedangMemuat, setSedangMemuat] = useState<boolean>(true);
     const [pesanGagal, setPesanGagal] = useState<string>("");
-    const { keluar } = useAuth(); // [2]
+    const { user, keluar } = useAuth(); // [2]
 
     // 2.2: Effect Ambil Data Pasien (Modul 3)
     useEffect(() => {
@@ -61,13 +61,16 @@ export default function HalamanProfil() {
             return <EmptyState judul="Gagal memuat data" pesan={pesanGagal} ikon="cloud-offline-outline" />;
         } // [4]
 
+        const nama: string = user?.user_metadata?.full_name ?? dataPasien.namaLengkap;
+        const email = user?.email ?? dataPasien.email; // [8]
+
         return (
         <>
             {/* 3.1: Avatar, Nama, Email */}
             <View style={profilStyles.kepala}>
-                <Avatar ukuran={96} foto={dataPasien.foto} nama={dataPasien.namaLengkap} />
-                <Text style={profilStyles.nama}>{dataPasien.namaLengkap}</Text>
-                <Text style={profilStyles.email}>{dataPasien.email}</Text>
+                <Avatar ukuran={96} foto={dataPasien.foto} nama={nama} />
+                <Text style={profilStyles.nama}>{nama}</Text>
+                <Text style={profilStyles.email}>{email}</Text>
             </View>
 
             {/* 3.2: Card Info Profil */}
@@ -135,7 +138,8 @@ export default function HalamanProfil() {
 [1]: Tiga state Modul 3. dataPasien berisi object Pasien (interface di types/pasien.ts) dari API, atau
 undefined selama belum datang. sedangMemuat true selama menunggu server. pesanGagal berisi pesan dari
 reject() kalau API gagal ("" artinya tidak ada kesalahan).
-[2]: useAuth() mengambil function keluar dari AuthContext (Modul 4), dipakai tombol Keluar di [7].
+[2]: Modul 4. useAuth() mengambil user (akun yang sedang masuk) dan function keluar dari AuthContext.
+user dipakai di [8], keluar dipakai tombol Keluar di [7].
 [3]: muatPasien adalah async function buatan sendiri. useEffect(async () => ...) tidak boleh, karena async
 function selalu mengembalikan Promise, jadi async function dibuat di dalam lalu dipanggil. await menunggu
 Promise dari ambilPasien() (functions/profil.ts). Kalau di-resolve, object pasien disimpan ke dataPasien.
@@ -153,4 +157,7 @@ card privasi tampil di semua keadaan, tidak menunggu API.
 [7]: Saat ditekan, konfirmasiKeluar menampilkan pop-up. Function keluar DIKIRIM (bukan dipanggil) sebagai
 callback, dan baru dijalankan kalau pengguna menekan "Ya, keluar". Setelah keluar, route guard di
 app/_layout.tsx membawa ke halaman Masuk.
+[8]: Modul 4. Nama dan email diambil dari akun Supabase yang sedang masuk: full_name dari user_metadata
+(diisi saat daftar) dan email dari user.email. Kalau kosong, ?? memakai data pasien dari API. Baris info
+lain (nomor HP, tanggal lahir, dan seterusnya) tetap dari API, karena belum ada tabel profil di database.
 =================================================================*/

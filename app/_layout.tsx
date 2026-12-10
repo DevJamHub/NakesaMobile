@@ -72,8 +72,6 @@ function PenjagaHalaman() {
                 {/* ===== Sigit ===== */}
                 <Stack.Screen name="praktik/[idPraktik]" options={{ title: "Detail Praktik" }} />
 
-                <Stack.Screen name="demo/demo" options={{title: "Demo MODUL 2"}} />
-
                 {/* ===== Bayhaqy ===== */}
                 <Stack.Screen name="janji/[idJanji]" options={{ title: "Detail Janji Temu" }} />
                 <Stack.Screen name="(auth)/masuk" options={{ headerShown: false }} />{/*[9]*/}
