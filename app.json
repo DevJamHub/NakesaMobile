@@ -24,7 +24,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Nakesa memakai lokasi Anda untuk mengecek apakah praktik ada di kota Anda."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

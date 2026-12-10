@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Alur Logika Kode Nakesa - Modul 5 - Sigit</title>
+<style>
+    @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-size: 10pt;
+        line-height: 1.45;
+        color: #10201D;
+        margin: 0;
+    }
+    h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6pt; color: #0F766E; }
+    h2 {
+        font-size: 13.5pt; color: #0F766E; margin: 14pt 0 5pt;
+        padding-bottom: 3pt; border-bottom: 1.5pt solid #E0E8E6;
+        break-after: avoid;
+    }
+    h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+    p { margin: 0 0 7pt; }
+    ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+    li { margin-bottom: 2pt; }
+    code {
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 9pt; background: #EEF2F1; padding: 0 3pt; border-radius: 3pt;
+    }
+    pre {
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 8.2pt; line-height: 1.38;
+        background: #F4F7F6; border: 1pt solid #E0E8E6; border-left: 3pt solid #0F766E;
+        border-radius: 4pt; padding: 6pt 8pt; margin: 3pt 0 8pt;
+        white-space: pre-wrap; break-inside: avoid;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .label { font-size: 8.5pt; color: #5B6C69; margin: 6pt 0 0; }
+    table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+    th, td { border: 1pt solid #E0E8E6; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+    th { background: #E6F4F1; font-weight: 600; }
+    .sampul { border-bottom: 2pt solid #0F766E; padding-bottom: 10pt; margin-bottom: 12pt; }
+    .sampul .sub { font-size: 12pt; color: #5B6C69; margin: 0 0 10pt; }
+    .identitas td { border: none; padding: 1pt 10pt 1pt 0; font-size: 10pt; }
+    .identitas td:first-child { color: #5B6C69; width: 110pt; }
+    .catatan {
+        background: #E6F4F1; border-radius: 4pt; padding: 7pt 10pt; margin: 6pt 0 10pt;
+        font-size: 9.8pt; break-inside: avoid;
+    }
+    .alur { margin: 6pt 0 10pt; break-inside: avoid; }
+    .kotak {
+        border: 1.2pt solid #0F766E; border-radius: 5pt; padding: 3pt 8pt;
+        background: #FFFFFF; font-size: 9pt; line-height: 1.35; text-align: center;
+        width: 78%; margin: 0 auto;
+    }
+    .kotak.pilih { border-style: dashed; background: #FDF3E3; border-color: #B45309; }
+    .kotak.hasil { background: #E8F6EC; border-color: #15803D; }
+    .kotak.gagal { background: #FDECEA; border-color: #B42318; }
+    .kotak b { display: block; font-size: 9.3pt; }
+    .panah { text-align: center; color: #0F766E; font-size: 8pt; line-height: 1; margin: 1pt 0; }
+    .cabang { display: flex; gap: 8pt; justify-content: center; }
+    .cabang .kotak { width: auto; flex: 1; margin: 0; }
+    .halaman-baru { break-before: page; }
+    .kecil { font-size: 9pt; color: #5B6C69; }
+</style>
+</head>
+<body>
+
+<div class="sampul">
+    <h1>Dokumentasi Alur Logika Kode Aplikasi Nakesa</h1>
+    <p class="sub">Tugas Pekan Demo Modul 5: Device Access</p>
+    <table class="identitas">
+        <tr><td>Nama</td><td>Sigit Novriyanto</td></tr>
+        <tr><td>NIM</td><td>202410370110500</td></tr>
+        <tr><td>Kelompok</td><td>Sigit, Bayhaqy, Aditya</td></tr>
+        <tr><td>Bagian Sigit</td><td>Beranda, Detail Praktik, dan <code>app/_layout.tsx</code></td></tr>
+        <tr><td>Repository</td><td>github.com/DevJamHub/NakesaMobile (branch <code>feat/sigit</code>)</td></tr>
+        <tr><td>Teknologi</td><td>Expo SDK 58, Expo Router, TypeScript, Supabase</td></tr>
+    </table>
+</div>
+
+<h2>1. Gambaran singkat</h2>
+<p>Nakesa adalah aplikasi untuk pasien yang ingin mencari praktik tenaga kesehatan (bidan, dokter, dokter gigi, perawat) lalu membuat janji temu. Aplikasi dikembangkan bertahap dari Modul 1 sampai Modul 5, dan setiap modul menambah satu lapisan:</p>
+<table>
+    <tr><th style="width:18%">Modul</th><th>Yang ditambahkan di bagian Sigit</th></tr>
+    <tr><td>1 dan 2</td><td>Tampilan Beranda (sapaan, kolom cari, kategori, daftar praktik), halaman Detail Praktik, dan navigasi dengan <code>router</code>.</td></tr>
+    <tr><td>3</td><td>Data praktik diambil dari External API dengan <code>fetch()</code>, dibungkus <code>Promise</code> dengan <code>resolve()</code> dan <code>reject()</code>.</td></tr>
+    <tr><td>4</td><td>Route guard di <code>app/_layout.tsx</code> dan sapaan Beranda memakai nama akun Supabase dari <code>useAuth()</code>.</td></tr>
+    <tr><td>5</td><td>Card <b>Lokasi Anda</b> di Detail Praktik: <code>expo-location</code> untuk GPS dan nama kota, <code>expo-haptics</code> untuk getaran.</td></tr>
+</table>
+<p>Dokumen ini menjelaskan urutan kerja kode, mulai dari aplikasi dibuka sampai fitur lokasi selesai dijalankan. Bagian 2 sampai 4 menjelaskan alur yang sudah ada sebelum Modul 5, karena fitur lokasi bergantung padanya. Bagian 5 sampai 8 membahas fitur Modul 5 secara rinci.</p>
+
+<h3>Daftar file yang dibahas</h3>
+<table>
+    <tr><th style="width:38%">File</th><th>Isi</th></tr>
+    <tr><td><code>app/_layout.tsx</code></td><td>Pembungkus seluruh app: <code>AuthProvider</code>, route guard, dan Stack.</td></tr>
+    <tr><td><code>app/(tabs)/index.tsx</code></td><td>Halaman Beranda.</td></tr>
+    <tr><td><code>app/praktik/[idPraktik].tsx</code></td><td>Halaman Detail Praktik dan card Lokasi Anda.</td></tr>
+    <tr><td><code>functions/praktik.ts</code></td><td><code>ambilDaftarPraktik()</code>, <code>ambilPraktik()</code>, <code>cariPraktik()</code>.</td></tr>
+    <tr><td><code>functions/lokasi.ts</code></td><td><code>ambilLokasiSaya()</code>, <code>cekKotaPraktik()</code>, <code>formatKoordinat()</code> (expo-location).</td></tr>
+    <tr><td><code>functions/getar.ts</code></td><td><code>getarkanHP()</code> (expo-haptics).</td></tr>
+    <tr><td><code>types/lokasi.ts</code></td><td><code>interface LokasiSaya</code>.</td></tr>
+</table>
+
+<h2>2. Alur besar aplikasi</h2>
+<p>Diagram berikut menunjukkan jalannya aplikasi dari dibuka sampai pengguna menekan tombol <b>Cek lokasi saya</b>.</p>
+<div class="alur">
+    <div class="kotak"><b>App dibuka</b><code>RootLayout</code> membungkus semua halaman dengan <code>AuthProvider</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>AuthProvider membaca sesi</b><code>supabase.auth.getSession()</code> membaca token dari SecureStore, <code>isLoading = true</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak pilih"><b>Route guard (PenjagaHalaman)</b>Sudah masuk?</div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak gagal"><b>Belum</b><code>router.replace("/masuk")</code></div>
+        <div class="kotak hasil"><b>Sudah</b>Tampilkan Beranda</div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Beranda</b><code>muatPraktik()</code> mengambil <code>praktik.json</code> dengan <code>fetch()</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Card praktik ditekan</b><code>router.push(`/praktik/${idPraktik}`)</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Detail Praktik</b><code>ambilPraktik(id)</code> lalu tampilkan card praktik dan card Lokasi Anda</div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Tombol "Cek lokasi saya" ditekan</b><code>cekLokasi()</code>: izin → GPS → nama kota → bandingkan kota → getar</div>
+</div>
+
+<h2>3. Alur masuk dan route guard (Modul 4)</h2>
+<p>Sebelum halaman mana pun tampil, <code>PenjagaHalaman</code> di <code>app/_layout.tsx</code> memeriksa apakah pengguna sudah masuk. Datanya berasal dari <code>AuthContext</code>, yang dibagikan ke seluruh app.</p>
+<ol>
+    <li><code>AuthProvider</code> memanggil <code>getSession()</code>. Token sesi dibaca dari <code>expo-secure-store</code> (di web dari <code>localStorage</code>), jadi pengguna tetap masuk walaupun app ditutup.</li>
+    <li>Selama sesi belum selesai dibaca, <code>isLoading</code> bernilai <code>true</code> dan layar hanya menampilkan <code>ActivityIndicator</code>. Ini mencegah Beranda terlihat sekejap sebelum pengguna dipindah ke halaman Masuk.</li>
+    <li><code>onAuthStateChange()</code> memasang pendengar. Setiap kali pengguna masuk, daftar, atau keluar, state <code>session</code> berubah dan semua halaman yang memakai <code>useAuth()</code> di-render ulang.</li>
+    <li>Effect penjaga berjalan setiap kali <code>session</code>, <code>isLoading</code>, atau <code>segments</code> berubah:</li>
+</ol>
+<p class="label">app/_layout.tsx</p>
+<pre><code>useEffect(() => {
+    if (isLoading) return;
+
+    const diHalamanTamu = segments[0] === "(auth)";
+
+    if (!session &amp;&amp; !diHalamanTamu) {
+        router.replace("/masuk");
+    } else if (session &amp;&amp; diHalamanTamu) {
+        router.replace("/");
+    }
+}, [session, isLoading, segments]);</code></pre>
+<p><code>router.replace()</code> dipakai, bukan <code>push()</code>, supaya halaman lama diganti dan tombol kembali tidak bisa membuka halaman yang dilindungi.</p>
+<p>Di Beranda, sapaan memakai nama akun yang sedang masuk. Kalau nama akun kosong, sapaan ditulis tanpa nama:</p>
+<p class="label">app/(tabs)/index.tsx</p>
+<pre><code>const { user } = useAuth();
+const namaPengguna: string = user?.user_metadata?.full_name ?? "";
+...
+{sapaan()}{namaPengguna !== "" ? `, ${namaDepan(namaPengguna)}` : ""} 👋</code></pre>
+
+<h2>4. Alur mengambil data praktik (Modul 3)</h2>
+<p>Data praktik tidak ditulis di dalam app, tetapi diambil dari file <code>api/praktik.json</code> di GitHub. Alamatnya disimpan di <code>constants/api.ts</code> sebagai <code>alamatApi</code>.</p>
+<p class="label">functions/praktik.ts</p>
+<pre><code>export function ambilDaftarPraktik(): Promise&lt;Praktik[]&gt; {
+    return new Promise((resolve, reject) => {
+        fetch(`${alamatApi}/praktik.json`)
+            .then((response) => {
+                if (response.ok) {
+                    resolve(response.json());
+                } else {
+                    reject("Data tidak ditemukan di server.");
+                }
+            })
+            .catch(() => {
+                reject("Periksa koneksi internet Anda, lalu coba lagi.");
+            });
+    });
+}
+
+export function ambilPraktik(idPraktik: number): Promise&lt;Praktik | undefined&gt; {
+    return ambilDaftarPraktik().then((daftarPraktik) =>
+        daftarPraktik.find((item) => item.idPraktik === idPraktik)
+    );
+}</code></pre>
+<table>
+    <tr><th style="width:30%">Keadaan</th><th>Yang terjadi di kode</th><th style="width:28%">Yang tampil</th></tr>
+    <tr><td>Server menjawab 200</td><td><code>response.ok</code> true, <code>resolve(response.json())</code></td><td>Daftar praktik</td></tr>
+    <tr><td>Server menjawab 404</td><td><code>response.ok</code> false, <code>reject("Data tidak ditemukan di server.")</code></td><td>EmptyState <i>Gagal memuat data</i></td></tr>
+    <tr><td>Internet mati</td><td><code>fetch()</code> gagal, <code>.catch()</code> memanggil <code>reject(...)</code></td><td>EmptyState <i>Gagal memuat data</i></td></tr>
+</table>
+<p>Di halaman Detail Praktik, data diambil di dalam <code>useEffect</code> dengan async function buatan sendiri, <code>muatPraktik()</code>. Hasilnya mengisi tiga state: <code>praktik</code>, <code>sedangMemuat</code>, dan <code>pesanGagal</code>.</p>
+<p class="label">app/praktik/[idPraktik].tsx</p>
+<pre><code>useEffect(() => {
+    const muatPraktik = async () => {
+        try {
+            const hasil = await ambilPraktik(Number(idPraktik));
+            setPraktik(hasil);
+        } catch (pesan) {
+            setPesanGagal(String(pesan));
+        }
+        setSedangMemuat(false);
+    };
+    muatPraktik();
+}, [idPraktik]);</code></pre>
+<p><code>isiHalaman()</code> lalu memilih tampilan dengan urutan: <code>Memuat</code>, gagal, <i>Praktik tidak ditemukan</i>, atau card praktik bersama card Lokasi Anda. Card Lokasi Anda hanya muncul kalau data praktik berhasil didapat, karena fitur ini membutuhkan <code>praktik.kota</code>.</p>
+
+<h2>5. Fitur Modul 5: card Lokasi Anda</h2>
+<p>Di bawah card praktik ada card <b>Lokasi Anda</b>. Fitur ini menjawab pertanyaan pasien: <i>apakah praktik ini ada di kota saya?</i></p>
+<table>
+    <tr><th style="width:26%">Library</th><th style="width:22%">Kriteria</th><th>Dipakai untuk</th></tr>
+    <tr><td><code>expo-location</code></td><td>Library dari modul</td><td>Meminta izin lokasi, mengambil koordinat GPS, dan mengubah koordinat menjadi nama kota.</td></tr>
+    <tr><td><code>expo-haptics</code></td><td>Library akses perangkat lain</td><td>Menggetarkan HP dengan pola berhasil atau gagal setelah lokasi dicari.</td></tr>
+</table>
+<p>Keduanya dipasang dengan <code>npx expo install expo-location expo-haptics</code>, supaya versinya cocok dengan Expo SDK 58. Untuk build iPhone, <code>app.json</code> mendaftarkan plugin <code>expo-location</code> dengan pesan izin <i>"Nakesa memakai lokasi Anda untuk mengecek apakah praktik ada di kota Anda."</i> Di Expo Go, library ini sudah tersedia tanpa build ulang.</p>
+
+<h3>5.1 Tiga state untuk fitur lokasi</h3>
+<pre><code>const [lokasi, setLokasi] = useState&lt;LokasiSaya | undefined&gt;(undefined);
+const [sedangMencari, setSedangMencari] = useState&lt;boolean&gt;(false);
+const [pesanLokasi, setPesanLokasi] = useState&lt;string&gt;("");</code></pre>
+<table>
+    <tr><th style="width:22%">State</th><th>Arti</th></tr>
+    <tr><td><code>lokasi</code></td><td>Hasil GPS berbentuk <code>LokasiSaya</code>. Bernilai <code>undefined</code> sebelum tombol pernah ditekan.</td></tr>
+    <tr><td><code>sedangMencari</code></td><td><code>true</code> selama menunggu izin dan GPS. Selama itu tombol diganti component <code>Memuat</code>.</td></tr>
+    <tr><td><code>pesanLokasi</code></td><td>Pesan kalau izin ditolak atau GPS gagal. String kosong artinya tidak ada kesalahan.</td></tr>
+</table>
+<p class="label">types/lokasi.ts</p>
+<pre><code>export interface LokasiSaya {
+    latitude: number;
+    longitude: number;
+    akurasi: number | null;   // bisa null di web
+    kota?: string;            // dari reverse geocoding, bisa kosong
+    provinsi?: string;
+}</code></pre>
+
+<h3>5.2 Diagram alur saat tombol ditekan</h3>
+<div class="alur">
+    <div class="kotak"><b>Tombol "Cek lokasi saya" ditekan</b><code>setSedangMencari(true)</code>, <code>setPesanLokasi("")</code>, tombol diganti Memuat</div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>requestForegroundPermissionsAsync()</b>Sistem HP menampilkan pop-up izin lokasi</div>
+    <div class="panah">▼</div>
+    <div class="kotak pilih"><b>status === "granted"?</b></div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak gagal"><b>Tidak</b><code>Promise.reject("Izin lokasi ditolak. ...")</code></div>
+        <div class="kotak hasil"><b>Ya</b>lanjut ke GPS</div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>getCurrentPositionAsync({ accuracy: Balanced })</b>GPS mati? <code>Promise.reject("Lokasi tidak bisa diambil. ...")</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>reverseGeocodeAsync(koordinat)</b>Hanya di Android dan iOS. Gagal? Kota dibiarkan kosong, proses lanjut</div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak hasil"><b>Berhasil</b><code>setLokasi(hasil)</code>, tampil kota, koordinat, dan hasil cek kota. HP bergetar pola <i>Success</i></div>
+        <div class="kotak gagal"><b>Gagal (catch)</b><code>setPesanLokasi(pesan)</code>, tampil pesan merah. HP bergetar pola <i>Error</i></div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>setSedangMencari(false)</b>Tombol muncul lagi dan bisa ditekan untuk memperbarui lokasi</div>
+</div>
+
+<h2>6. Penjelasan kode langkah demi langkah</h2>
+
+<h3>6.1 Function di halaman: cekLokasi()</h3>
+<p><code>cekLokasi()</code> dijalankan oleh <code>onPress</code> tombol, bukan oleh <code>useEffect</code>. Izin lokasi sengaja diminta saat pengguna memang membutuhkannya, bukan langsung saat halaman dibuka.</p>
+<p class="label">app/praktik/[idPraktik].tsx</p>
+<pre><code>const cekLokasi = async () => {
+    setSedangMencari(true);
+    setPesanLokasi("");
+    let berhasil = false;
+
+    try {
+        const hasil = await ambilLokasiSaya();
+        setLokasi(hasil);
+        berhasil = true;
+    } catch (pesan) {
+        setPesanLokasi(String(pesan));
+    }
+
+    setSedangMencari(false);
+    getarkanHP(berhasil);
+};</code></pre>
+<ul>
+    <li><code>await ambilLokasiSaya()</code> menunggu seluruh proses izin, GPS, dan nama kota. Kalau Promise-nya di-reject, baris setelah <code>await</code> dilewati, kode lompat ke <code>catch</code>, dan <code>berhasil</code> tetap <code>false</code>.</li>
+    <li><code>setSedangMencari(false)</code> dan <code>getarkanHP()</code> ada di luar <code>try/catch</code>, jadi selalu jalan, baik berhasil maupun gagal.</li>
+</ul>
+
+<h3>6.2 Langkah 1: meminta izin lokasi</h3>
+<p class="label">functions/lokasi.ts</p>
+<pre><code>const izin = await Location.requestForegroundPermissionsAsync();
+if (izin.status !== "granted") {
+    return Promise.reject("Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan HP Anda.");
+}</code></pre>
+<p><code>requestForegroundPermissionsAsync()</code> memunculkan pop-up izin dari sistem HP. Hasilnya berisi <code>status</code>: <code>"granted"</code>, <code>"denied"</code>, atau <code>"undetermined"</code>. Izin <i>foreground</i> berarti lokasi hanya diambil saat app sedang dibuka, bukan di latar belakang. Kalau tidak diizinkan, function langsung berhenti dengan <code>Promise.reject()</code>, sehingga pesan ini diterima <code>catch</code> di <code>cekLokasi()</code>.</p>
+
+<h3>6.3 Langkah 2: mengambil koordinat GPS</h3>
+<pre><code>let posisi: Location.LocationObject;
+try {
+    posisi = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+} catch {
+    return Promise.reject("Lokasi tidak bisa diambil. Pastikan GPS menyala, lalu coba lagi.");
+}
+
+const lokasi: LokasiSaya = {
+    latitude: posisi.coords.latitude,
+    longitude: posisi.coords.longitude,
+    akurasi: posisi.coords.accuracy,
+};</code></pre>
+<p><code>getCurrentPositionAsync()</code> meminta posisi HP saat ini. <code>Accuracy.Balanced</code> dipilih karena untuk mengetahui kota tidak perlu ketelitian setinggi navigasi, dan hasilnya lebih cepat serta hemat baterai. Kalau GPS mati, library melempar error, sehingga dibungkus <code>try/catch</code> dan diganti pesan yang bisa dipahami pengguna. Data dari library lalu disalin ke object <code>LokasiSaya</code>, supaya halaman tidak bergantung pada bentuk asli data library.</p>
+
+<h3>6.4 Langkah 3: mengubah koordinat menjadi nama kota</h3>
+<pre><code>if (Platform.OS !== "web") {
+    try {
+        const daftarAlamat = await Location.reverseGeocodeAsync({
+            latitude: lokasi.latitude,
+            longitude: lokasi.longitude,
+        });
+        if (daftarAlamat.length > 0) {
+            lokasi.kota = daftarAlamat[0].city ?? daftarAlamat[0].subregion ?? undefined;
+            lokasi.provinsi = daftarAlamat[0].region ?? undefined;
+        }
+    } catch {
+        // Nama kota tidak wajib. Koordinat tetap ditampilkan.
+    }
+}
+
+return lokasi;</code></pre>
+<p><i>Reverse geocoding</i> adalah kebalikan dari mencari koordinat sebuah alamat: dari titik koordinat, kita mendapat alamatnya. Hasilnya berupa array (biasanya 1 alamat), jadi diambil <code>[0]</code>. Kalau <code>city</code> kosong, dipakai <code>subregion</code> (kabupaten). Menurut dokumentasi Expo SDK 58, <code>reverseGeocodeAsync()</code> hanya tersedia di Android dan iOS, jadi langkah ini dilewati di web. Kalau gagal, <code>catch</code> kosong membuat function tetap selesai dengan koordinat saja. <code>return lokasi</code> di dalam async function sama artinya dengan <code>resolve(lokasi)</code>.</p>
+
+<h3>6.5 Langkah 4: membandingkan kota dan menampilkan hasil</h3>
+<pre><code>export function cekKotaPraktik(lokasi: LokasiSaya, kotaPraktik: string): string {
+    if (lokasi.kota === undefined) {
+        return "Kota Anda belum diketahui.";
+    }
+    if (lokasi.kota.toLowerCase().includes(kotaPraktik.toLowerCase())) {
+        return "Praktik ini ada di kota Anda.";
+    }
+    return "Praktik ini ada di luar kota Anda.";
+}</code></pre>
+<p><code>kotaPraktik</code> berasal dari data API (Modul 3), sedangkan <code>lokasi.kota</code> berasal dari GPS (Modul 5). Perbandingan memakai <code>toLowerCase()</code> dan <code>includes()</code>, karena GPS bisa memberi <i>"Kota Malang"</i> sementara data praktik menulis <i>"Malang"</i>. Koordinat ditampilkan dengan <code>formatKoordinat()</code>, yang membulatkan angka menjadi 5 desimal dan akurasi ke meter terdekat, contohnya <code>-7.96662, 112.63263 (akurasi 15 m)</code>.</p>
+<p>Hasil akhirnya ditampilkan dengan component <code>InfoRow</code> (dibuat Aditya untuk halaman Profil dan dipakai ulang di sini):</p>
+<pre><code>&lt;InfoRow ikon="location-outline" label="Kota Anda" nilai={...} /&gt;
+&lt;InfoRow ikon="locate-outline" label="Koordinat" nilai={formatKoordinat(lokasi)} /&gt;
+&lt;Text style={berandaStyles.hasilKota}&gt;{cekKotaPraktik(lokasi, praktikIni.kota)}&lt;/Text&gt;</code></pre>
+
+<h3>6.6 Langkah 5: getaran dengan expo-haptics</h3>
+<p class="label">functions/getar.ts</p>
+<pre><code>export function getarkanHP(berhasil: boolean): void {
+    const jenis = berhasil
+        ? Haptics.NotificationFeedbackType.Success
+        : Haptics.NotificationFeedbackType.Error;
+
+    Haptics.notificationAsync(jenis).catch(() => {
+        // Di perangkat atau browser tanpa getar, tidak terjadi apa-apa.
+    });
+}</code></pre>
+<p><code>expo-haptics</code> mengakses motor getar perangkat: Vibrator di Android, Taptic Engine di iPhone, dan Web Vibration API di browser. Library ini tidak membutuhkan izin dari pengguna. Pola <code>Success</code> adalah getar pendek, sedangkan <code>Error</code> adalah getar berulang, jadi pengguna bisa merasakan hasilnya tanpa melihat layar. Function ini sengaja tidak memakai <code>await</code>, karena tampilan halaman tidak perlu menunggu getaran selesai. <code>.catch()</code> kosong mencegah peringatan kuning di perangkat yang tidak bisa bergetar.</p>
+
+<h2>7. Tabel keadaan tampilan card Lokasi Anda</h2>
+<table>
+    <tr><th style="width:30%">Keadaan state</th><th>Yang tampil di card</th></tr>
+    <tr><td><code>lokasi</code> undefined, belum ditekan</td><td>Keterangan <i>Cek apakah praktik ini ada di kota Anda.</i> dan tombol <i>Cek lokasi saya</i></td></tr>
+    <tr><td><code>sedangMencari</code> true</td><td>Component <code>Memuat</code> menggantikan tombol, supaya tombol tidak ditekan dua kali</td></tr>
+    <tr><td><code>lokasi</code> berisi, ada kota</td><td><i>Kota Anda</i>, <i>Koordinat</i>, lalu <i>Praktik ini ada di kota Anda.</i> atau <i>... di luar kota Anda.</i></td></tr>
+    <tr><td><code>lokasi</code> berisi, kota kosong (web)</td><td><i>Kota Anda: Belum diketahui</i>, koordinat, dan <i>Kota Anda belum diketahui.</i></td></tr>
+    <tr><td><code>pesanLokasi</code> tidak kosong</td><td>Pesan merah (small, warna danger) di atas tombol</td></tr>
+</table>
+
+<h2>8. Penanganan kesalahan dan perbedaan platform</h2>
+<table>
+    <tr><th style="width:26%">Kejadian</th><th>Penanganan di kode</th><th style="width:30%">Hasil untuk pengguna</th></tr>
+    <tr><td>Izin lokasi ditolak</td><td><code>status !== "granted"</code> → <code>Promise.reject(...)</code> → <code>catch</code> di <code>cekLokasi()</code></td><td>Pesan <i>Izin lokasi ditolak...</i>, getar pola Error</td></tr>
+    <tr><td>GPS mati atau tidak ada sinyal</td><td><code>try/catch</code> di sekitar <code>getCurrentPositionAsync()</code></td><td>Pesan <i>Lokasi tidak bisa diambil...</i>, getar pola Error</td></tr>
+    <tr><td>Reverse geocoding gagal</td><td><code>catch</code> kosong, kota dibiarkan <code>undefined</code></td><td>Koordinat tetap tampil, kota <i>Belum diketahui</i></td></tr>
+    <tr><td>Dibuka di web</td><td><code>Platform.OS !== "web"</code> melewati reverse geocoding</td><td>Browser meminta izin lokasi, koordinat tampil, kota tidak</td></tr>
+    <tr><td>Perangkat tanpa getar</td><td><code>.catch()</code> kosong di <code>getarkanHP()</code></td><td>Tidak terjadi apa-apa, app tetap jalan</td></tr>
+    <tr><td>Data praktik gagal dimuat</td><td><code>isiHalaman()</code> tidak menampilkan card lokasi</td><td>EmptyState <i>Gagal memuat data</i></td></tr>
+</table>
+
+<h3>Kenapa pemanggilan library ditaruh di functions/</h3>
+<p>Halaman Detail Praktik hanya memanggil <code>ambilLokasiSaya()</code> dan <code>getarkanHP()</code>. Semua pemanggilan <code>expo-location</code> dan <code>expo-haptics</code> ada di <code>functions/lokasi.ts</code> dan <code>functions/getar.ts</code>. Dengan begitu:</p>
+<ul>
+    <li>halaman fokus pada state dan tampilan, sedangkan logika izin dan GPS bisa dibaca terpisah;</li>
+    <li>kalau suatu saat library diganti, cukup satu file yang diubah;</li>
+    <li>function yang sama bisa dipakai halaman lain, misalnya Beranda.</li>
+</ul>
+
+<h2>9. Cara mencoba saat demo</h2>
+<ol>
+    <li>Jalankan <code>npx expo start --go</code>, buka di Expo Go, lalu masuk dengan akun Supabase.</li>
+    <li>Di Beranda, tekan salah satu card praktik. Detail Praktik menampilkan <code>Memuat</code>, lalu card praktik dan card Lokasi Anda.</li>
+    <li>Tekan <b>Cek lokasi saya</b> dan pilih <i>Izinkan</i>. Kota, koordinat, dan hasil perbandingan kota tampil, dan HP bergetar sekali.</li>
+    <li>Cabut izin lokasi Nakesa/Expo Go di pengaturan HP, lalu tekan tombol lagi. Pesan merah izin ditolak tampil dan HP bergetar pola gagal.</li>
+    <li>Matikan GPS, lalu tekan tombol lagi untuk melihat pesan <i>Lokasi tidak bisa diambil...</i>.</li>
+</ol>
+
+<h2>10. Ringkasan</h2>
+<div class="catatan">
+    <p style="margin:0">Alur card Lokasi Anda: tombol ditekan → <code>cekLokasi()</code> → <code>ambilLokasiSaya()</code> (izin → GPS → nama kota) → state <code>lokasi</code> atau <code>pesanLokasi</code> diisi → tampilan dipilih dengan ternary → <code>getarkanHP()</code> memberi umpan balik getar. Fitur ini memakai dua library akses perangkat (<code>expo-location</code> dan <code>expo-haptics</code>), dan menggabungkan data dari Modul 3 (kota praktik dari API) dengan data perangkat dari Modul 5 (kota pengguna dari GPS).</p>
+</div>
+<p class="kecil">Referensi: dokumentasi Expo SDK 58, <i>docs.expo.dev/versions/v58.0.0/sdk/location</i> dan <i>docs.expo.dev/versions/v58.0.0/sdk/haptics</i>; Modul 5 Pemrograman Mobile.</p>
+
+</body>
+</html>

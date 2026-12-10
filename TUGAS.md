@@ -1,3 +1,39 @@
+# Tugas Modul 5: Device Access
+
+Modul 5 memakai fitur perangkat lewat library Expo. Hasil Modul 1 sampai 4 harus tetap jalan.
+
+## Yang dinilai saat demo
+
+| Kriteria (bobot) | Sigit |
+|---|---|
+| Satu library Expo Device Access dari modul (10%) | `expo-location` di `functions/lokasi.ts`: `requestForegroundPermissionsAsync()`, `getCurrentPositionAsync()`, `reverseGeocodeAsync()` |
+| Satu library Expo Device Access lain, bukan location, camera, atau document-picker (10%) | `expo-haptics` di `functions/getar.ts`: `notificationAsync()` dengan pola `Success` dan `Error` |
+| PDF 5–10 halaman tentang alur logika kode (10%) | `docs/Modul5-Sigit-Alur-Logika.pdf` |
+
+Bagian Bayhaqy dan Aditya menyusul.
+
+## Sigit: card Lokasi Anda di Detail Praktik
+
+1. Di bawah card praktik ada card `Lokasi Anda` dengan tombol `Cek lokasi saya`.
+2. Saat tombol ditekan, `cekLokasi()` memanggil `ambilLokasiSaya()`: minta izin lokasi, ambil koordinat GPS, lalu ubah koordinat menjadi nama kota (hanya Android dan iOS).
+3. Kalau berhasil, tampil `Kota Anda`, `Koordinat`, dan hasil `cekKotaPraktik()`: apakah praktik ada di kota yang sama. HP bergetar dengan pola berhasil.
+4. Kalau izin ditolak atau GPS mati, tampil pesan gagal (small, danger) dan HP bergetar dengan pola gagal.
+5. Selama GPS dicari, tombol diganti `Memuat`.
+
+Teks dan ikon baru ada di STANDAR bagian 6 dan 7.
+
+## Persiapan demo
+
+- Apa beda izin foreground dan background? Kenapa izin diminta saat tombol ditekan, bukan saat halaman dibuka?
+- Apa yang terjadi kalau izin ditolak? Tunjukkan baris `Promise.reject(...)` dan `catch` yang menangkapnya.
+- Apa itu reverse geocoding? Kenapa dilewati di web?
+- Kenapa `getarkanHP()` tidak memakai `await`, dan kenapa ada `.catch()` kosong?
+- Bagaimana cara membaca dokumentasi library Expo untuk mencari function yang dibutuhkan?
+
+Latih modifikasi ini tanpa AI: ganti `Accuracy.Balanced` menjadi `Accuracy.High`, ganti pola getar menjadi `impactAsync()`, atau tampilkan nama jalan (`street`) dari hasil reverse geocoding.
+
+---
+
 # Tugas Modul 4: Database dan Autentikasi
 
 Modul 4 menambahkan akun. Pengguna harus masuk dulu sebelum bisa membuka app, dan sesinya tetap tersimpan setelah app ditutup. Login Supabase sudah di-merge lewat PR #15. Hasil Modul 1 sampai 3 harus tetap jalan.
