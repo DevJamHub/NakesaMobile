@@ -37,6 +37,13 @@ Mulai Modul 3, setiap orang juga harus punya kriteria Modul 3 di file miliknya (
 - Async function buatan sendiri (`muat...()`) dan bawaan (`fetch()`, `response.json()`)
 - `.then()`, `resolve()`, dan `reject()`
 
+## Batasan Modul 4
+
+- Login memakai klien `supabase` dari `lib/supabase.ts`. Sesi disimpan dengan `expo-secure-store` (di web `localStorage`).
+- Halaman membaca akun yang sedang masuk dengan `useAuth()` dari `context/AuthContext.tsx`, tidak memanggil `getSession()` sendiri.
+- Penjaga halaman (route guard) hanya ada di `app/_layout.tsx`. Halaman baru yang boleh dibuka tanpa login ditaruh di `app/(auth)/`.
+- File `.env` berisi kunci Supabase dan tidak boleh di-commit. Salin dari `.env.example`, isinya minta ke kelompok.
+
 ## Batasan Modul 3
 
 - Data halaman diambil dari file JSON di `api/` dengan `fetch()` (GET), memakai `alamatApi` dari `constants/api.ts`. File di `api/` **tidak boleh di-`import`**.
