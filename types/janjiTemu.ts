@@ -2,7 +2,7 @@ import type { Tone } from "@/types";
 
 export type StatusJanji = "baru" | "dikonfirmasi" | "selesai" | "batal" | "ditolak"; // [1]
 
-export type JanjiTemu = {
+export interface JanjiTemu { // [4]
     idJanji: number;
     idPraktik: number;       // merujuk ke data praktik
     idLayanan?: number;      // [2]
@@ -10,7 +10,7 @@ export type JanjiTemu = {
     jamMulai?: string;       // "08:30"
     jamSelesai?: string;     // "09:00"
     status: StatusJanji;
-};
+}
 
 export type InfoStatusJanji = { // [3]
     label: string;
@@ -25,4 +25,8 @@ status: "terima", TypeScript langsung memberi error karena "terima" tidak ada di
 Begitu juga jamMulai dan jamSelesai: kalau kosong, card menampilkan "Jam menyusul".
 [3]: Bentuk hasil dari function getStatusJanji(): label untuk badge dan judul Alert, tone untuk warna
 badge, dan penjelasan untuk isi Alert.
+[4]: Modul 3: JanjiTemu diubah dari type menjadi interface. Data dari API (api/janjiTemu.json) dimasukkan
+ke JanjiTemu[], jadi TypeScript tahu setiap janji punya idJanji, tanggal, status, dan seterusnya.
+Isi JSON harus sama dengan constants/janjiTemu.ts, karena TypeScript tidak bisa memeriksa isi file JSON
+yang datang dari internet.
 =================================================================*/

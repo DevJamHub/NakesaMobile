@@ -6,6 +6,7 @@ export { default as KategoriCard } from "./KategoriCard";
 export { default as PraktikCard } from "./PraktikCard";
 export { default as SearchBar } from "./SearchBar";
 export { default as Tombol } from "./Tombol";
+export { default as Memuat } from "./Memuat";
 
 // ===== Bayhaqy =====
 export { default as Badge } from "./Badge";
@@ -16,3 +17,4 @@ export { default as Chip } from "./Chip";
 export { default as InfoHariLibur } from "./InfoHariLibur";
 
 // ===== Aditya =====
+export { default as InfoRow } from "./InfoRow";

@@ -124,6 +124,8 @@ Hanya Ionicons dari `@expo/vector-icons`. Ikon keterangan pakai versi `-outline`
 
 Ikon yang dipakai app lama: `search`, `location-outline`, `calendar-outline`, `time-outline`, `chevron-forward`, `call-outline`, `person-outline`, `home-outline`, `create-outline`, `key-outline`, `log-out-outline`, `finger-print`, `shield-checkmark-outline`, `logo-whatsapp`, `leaf-outline`.
 
+Ikon tambahan Modul 3: `cloud-offline-outline` (tampilan gagal memuat data).
+
 ## 7. Bahasa dan teks baku
 
 - Bahasa Indonesia yang sopan, sapa pengguna dengan **Anda** (bukan "kamu").
@@ -156,6 +158,15 @@ Teks tambahan Modul 2:
 | Ubah kata sandi, pesan salah | `Kata sandi minimal 8 karakter.`, `Kata sandi baru tidak sama.` (small, warna danger) |
 | Ubah kata sandi, tombol | `Simpan` (utama), `Batal` (polos) |
 | Ubah kata sandi, pop-up | belum benar: `Lengkapi semua kolom dengan benar.`, berhasil: `Kata sandi berhasil diubah.` |
+
+Teks tambahan Modul 3:
+
+| Tempat | Teks |
+|---|---|
+| Selama memuat data (component `Memuat`) | `Memuat data…` (small) di bawah `ActivityIndicator` besar warna primary |
+| Gagal memuat data (`EmptyState`, ikon `cloud-offline-outline`) | judul `Gagal memuat data`, pesan dari `reject()` |
+| Pesan `reject()`, server menjawab gagal (misalnya 404) | `Data tidak ditemukan di server.` |
+| Pesan `reject()`, tidak sampai ke server | `Periksa koneksi internet Anda, lalu coba lagi.` |
 
 ## 8. Data profesi
 
