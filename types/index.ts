@@ -8,6 +8,7 @@ export type { Praktik } from "./praktik";
 export type { Tone } from "./warna";
 export type { NamaIkon } from "./ikon";
 export type { Pasien, InfoProfil } from "./pasien";
+export type { LokasiSaya } from "./lokasi";
 
 // ===== Bayhaqy =====
 export type { StatusJanji, JanjiTemu, InfoStatusJanji } from "./janjiTemu";

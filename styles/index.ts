@@ -3,6 +3,7 @@
 // ===== Sigit =====
 export { berandaStyles } from "./beranda";
 export { tombolStyles } from "./tombol";
+export { memuatStyles } from "./memuat";
 
 // ===== Bayhaqy =====
 export { badgeStyles } from "./badge";
@@ -14,3 +15,4 @@ export { hariLiburStyles } from "./hariLibur";
 export { akunStyles } from "./akun";
 
 // ===== Aditya =====
+export { profilStyles } from "./profil";

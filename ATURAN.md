@@ -31,9 +31,36 @@ Mulai Modul 2, setiap orang juga harus punya kriteria Modul 2 di file miliknya, 
 - `router.push()`, `router.back()`, dan satu fungsi expo-router lain (`canGoBack()` dan `replace()`)
 - `<Stack.Screen>` halamannya di `app/_layout.tsx`
 
+Mulai Modul 3, setiap orang juga harus punya kriteria Modul 3 di file miliknya (tabel di TUGAS.md):
+
+- Ambil data dari External API (`api/*.json` lewat `fetch()`), masuk ke object ber-`interface`
+- Async function buatan sendiri (`muat...()`) dan bawaan (`fetch()`, `response.json()`)
+- `.then()`, `resolve()`, dan `reject()`
+
+## Batasan Modul 5
+
+- Fitur perangkat memakai library Expo yang dipasang dengan `npx expo install <nama-package>`: satu dari modul (`expo-location`, `expo-camera`, atau `expo-document-picker`) dan satu library akses perangkat lain (bukan ketiganya). Bilang dulu ke kelompok sebelum memasang package baru.
+- Izin diminta tepat saat fitur dipakai (misalnya saat tombol ditekan), bukan saat app dibuka. Kalau izin ditolak, tampilkan pesan, jangan sampai app error.
+- Pemanggilan library ditaruh di `functions/`, halaman hanya memanggil function itu.
+- Halaman harus tetap jalan di web, walaupun fiturnya terbatas di browser.
+
+## Batasan Modul 4
+
+- Login memakai klien `supabase` dari `lib/supabase.ts`. Sesi disimpan dengan `expo-secure-store` (di web `localStorage`).
+- Halaman membaca akun yang sedang masuk dengan `useAuth()` dari `context/AuthContext.tsx`, tidak memanggil `getSession()` sendiri.
+- Penjaga halaman (route guard) hanya ada di `app/_layout.tsx`. Halaman baru yang boleh dibuka tanpa login ditaruh di `app/(auth)/`.
+- File `.env` berisi kunci Supabase dan tidak boleh di-commit. Salin dari `.env.example`, isinya minta ke kelompok.
+
+## Batasan Modul 3
+
+- Data halaman diambil dari file JSON di `api/` dengan `fetch()` (GET), memakai `alamatApi` dari `constants/api.ts`. File di `api/` **tidak boleh di-`import`**.
+- Isi `api/*.json` harus sama dengan `constants/`. Kalau mengubah data, ubah di kedua tempat.
+- Setiap halaman yang mengambil data punya keadaan `Memuat` dan `Gagal memuat data` (TUGAS.md bagian "Pola mengambil data").
+- Belum ada database. Ubah Kata Sandi belum menyimpan apa-apa, karena menyimpan butuh POST.
+
 ## Batasan Modul 2
 
-- Data tetap ditulis statis di `constants/`. Belum ada database atau `fetch`.
+- Data Modul 1 dan 2 ditulis statis di `constants/`. Mulai Modul 3, data halaman diambil dari `api/` (lihat di atas).
 - Hook yang dipakai: `useState`, `useEffect`, dan `useLocalSearchParams`. Pindah halaman memakai `router` dari `expo-router`, sesuai pembagian di TUGAS.md.
 - Pop-up memakai `tampilkanPesan` dari `@/functions`, bukan `Alert` langsung, supaya muncul juga di web.
 - Pola `setState` di dalam `useEffect` (seperti contoh asisten) memang dipakai. Aturan lint `react-hooks/set-state-in-effect` sengaja dimatikan di `eslint.config.js` untuk pola ini. Jangan dinyalakan lagi, dan jangan diakali dengan `setTimeout`.
@@ -93,7 +120,7 @@ Ikuti contoh di `app/index.tsx` dan `components/PraktikCard.tsx`:
 
 1. Sebelum minta AI menulis kode, suruh AI membaca `AGENTS.md`, `TUGAS.md`, `ATURAN.md`, dan `STANDAR.md`. Banyak AI di code editor otomatis membaca `AGENTS.md`.
 2. Minta AI hanya mengubah file milikmu.
-3. Tolak hasil AI yang memakai hal di luar Modul 2, yaitu hook selain `useState`, `useEffect`, dan `useLocalSearchParams`, fungsi `router` yang tidak ada di TUGAS.md, `fetch`, package baru, atau warna, ukuran, dan teks di luar `STANDAR.md`.
+3. Tolak hasil AI yang memakai hal di luar modul yang sedang berjalan, yaitu hook selain `useState`, `useEffect`, dan `useLocalSearchParams`, fungsi `router` yang tidak ada di TUGAS.md, library pengambil data selain `fetch()` (misalnya axios), package baru, atau warna, ukuran, dan teks di luar `STANDAR.md`.
 4. Cocokkan hasilnya dengan `STANDAR.md` dan screenshot app lama, lalu pastikan format komentarnya ada.
 5. Pahami setiap baris sebelum commit. Saat demo tidak boleh pakai AI, jadi kode yang tidak bisa kamu jelaskan sebaiknya ditulis ulang dengan cara yang lebih sederhana.
 6. Tulis pesan commit sendiri, tanpa baris tambahan dari AI seperti `Co-Authored-By` atau `Generated with ...`.

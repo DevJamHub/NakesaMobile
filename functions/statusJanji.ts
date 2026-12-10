@@ -8,10 +8,12 @@
 1.5: getRiwayatJanji
 1.6: getJanjiBerikutnya
 1.7: getJanji
+1.8: ambilDaftarJanji (Modul 3)
+1.9: ambilJanji (Modul 3)
 ========================================================= */
 
 // 1.1: Import Section
-import { janjiTemus } from "@/constants";
+import { alamatApi, janjiTemus } from "@/constants";
 import { tanggalHariIni } from "@/functions/tanggal"; // [9]
 import type { InfoStatusJanji, JanjiTemu, StatusJanji } from "@/types";
 
@@ -69,9 +71,9 @@ export function getStatusJanji(janji: JanjiTemu): InfoStatusJanji {
 }
 
 // 1.4: getJanjiAkanDatang
-export function getJanjiAkanDatang(): JanjiTemu[] {
+export function getJanjiAkanDatang(daftarJanji: JanjiTemu[] = janjiTemus): JanjiTemu[] { // [11]
     const hariIni = tanggalHariIni();
-    const akanDatang = janjiTemus.filter(
+    const akanDatang = daftarJanji.filter(
         (janji) => cekStatusAktif(janji.status) && janji.tanggal >= hariIni
     ); // [4]
 
@@ -81,9 +83,9 @@ export function getJanjiAkanDatang(): JanjiTemu[] {
 }
 
 // 1.5: getRiwayatJanji
-export function getRiwayatJanji(): JanjiTemu[] {
-    const akanDatang = getJanjiAkanDatang();
-    const riwayat = janjiTemus.filter(
+export function getRiwayatJanji(daftarJanji: JanjiTemu[] = janjiTemus): JanjiTemu[] {
+    const akanDatang = getJanjiAkanDatang(daftarJanji);
+    const riwayat = daftarJanji.filter(
         (janji) => !akanDatang.includes(janji)
     ); // [6]
 
@@ -102,6 +104,30 @@ export function getJanji(idJanji: number): JanjiTemu | undefined {
     return janjiTemus.find(
         (janji) => janji.idJanji === idJanji
     ); // [10]
+}
+
+// 1.8: ambilDaftarJanji (Modul 3)
+export function ambilDaftarJanji(): Promise<JanjiTemu[]> {
+    return new Promise((resolve, reject) => { // [12]
+        fetch(`${alamatApi}/janjiTemu.json`)
+            .then((response) => {
+                if (response.ok) {
+                    resolve(response.json());
+                } else {
+                    reject("Data tidak ditemukan di server.");
+                }
+            })
+            .catch(() => {
+                reject("Periksa koneksi internet Anda, lalu coba lagi.");
+            });
+    });
+}
+
+// 1.9: ambilJanji (Modul 3)
+export function ambilJanji(idJanji: number): Promise<JanjiTemu | undefined> {
+    return ambilDaftarJanji().then((daftarJanji) =>
+        daftarJanji.find((janji) => janji.idJanji === idJanji)
+    ); // [13]
 }
 
 /* ======================== EXPLANATION ========================
@@ -128,4 +154,18 @@ yaitu janji yang idJanji-nya sama dengan idJanji yang dikirim. Kalau tidak ada y
 undefined, makanya return type-nya JanjiTemu | undefined (union type).
 Contoh: getJanji(1) memberi object janji nomor 1, getJanji(99) memberi undefined.
 Dipakai di halaman Detail Janji Temu untuk mencari janji dari id yang ada di alamat.
+[11]: Modul 3: daftarJanji adalah parameter dengan nilai bawaan (default) janjiTemus. Halaman Janji Temu
+mengirim data dari API: getJanjiAkanDatang(semuaJanji). Beranda memanggil getJanjiBerikutnya() tanpa
+parameter, jadi yang dipakai nilai bawaan dari constants/ dan Beranda tidak perlu diubah.
+[12]: Promise adalah janji bahwa hasilnya ada nanti, karena mengambil data lewat internet butuh waktu.
+- fetch() adalah async function bawaan untuk GET request ke endpoint api/janjiTemu.json.
+- .then() jalan setelah server menjawab. response.ok true kalau berhasil (status 200), lalu
+  resolve(response.json()) menyelesaikan Promise dengan array JanjiTemu. response.json() juga async
+  function bawaan yang mengubah teks JSON menjadi array object.
+- reject("Data tidak ditemukan di server.") kalau server menjawab gagal, misalnya 404 karena alamat salah.
+- .catch() jalan kalau fetch() tidak sampai ke server (internet mati), lalu reject dengan pesan lain.
+Pesan dari reject() ditampilkan di layar lewat EmptyState "Gagal memuat data".
+[13]: Nilai yang di-return di dalam .then() menjadi isi Promise baru: janji dengan idJanji yang cocok,
+atau undefined kalau tidak ada. Kalau ambilDaftarJanji() di-reject, .then() dilewati dan reject-nya
+diteruskan ke halaman Detail Janji Temu.
 =================================================================*/

@@ -1,0 +1,53 @@
+[
+    {
+        "idJanji": 1,
+        "idPraktik": 1,
+        "idLayanan": 1,
+        "tanggal": "2026-12-25",
+        "jamMulai": "08:30",
+        "jamSelesai": "09:00",
+        "status": "dikonfirmasi"
+    },
+    {
+        "idJanji": 2,
+        "idPraktik": 2,
+        "idLayanan": 2,
+        "tanggal": "2026-11-17",
+        "status": "baru"
+    },
+    {
+        "idJanji": 3,
+        "idPraktik": 3,
+        "idLayanan": 3,
+        "tanggal": "2026-10-01",
+        "jamMulai": "10:00",
+        "jamSelesai": "10:30",
+        "status": "baru"
+    },
+    {
+        "idJanji": 4,
+        "idPraktik": 4,
+        "tanggal": "2026-09-22",
+        "jamMulai": "13:00",
+        "jamSelesai": "13:30",
+        "status": "selesai"
+    },
+    {
+        "idJanji": 5,
+        "idPraktik": 5,
+        "idLayanan": 5,
+        "tanggal": "2026-09-15",
+        "jamMulai": "09:00",
+        "jamSelesai": "10:00",
+        "status": "batal"
+    },
+    {
+        "idJanji": 6,
+        "idPraktik": 1,
+        "idLayanan": 1,
+        "tanggal": "2026-08-25",
+        "jamMulai": "08:00",
+        "jamSelesai": "08:30",
+        "status": "ditolak"
+    }
+]

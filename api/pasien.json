@@ -1,0 +1,10 @@
+{
+    "idPasien": 1,
+    "namaLengkap": "Budi Santoso",
+    "email": "budi.santoso@example.com",
+    "noHp": "081234567890",
+    "tanggalLahir": "1990-05-17",
+    "jenisKelamin": "Laki-laki",
+    "kota": "Malang",
+    "provinsi": "Jawa Timur"
+}

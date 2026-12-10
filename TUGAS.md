@@ -1,4 +1,299 @@
-# Tugas Modul 2: State, Hooks, dan Navigasi
+# Tugas Modul 5: Device Access
+
+Modul 5 memakai fitur perangkat lewat library Expo. Hasil Modul 1 sampai 4 harus tetap jalan.
+
+## Yang dinilai saat demo
+
+| Kriteria (bobot) | Sigit |
+|---|---|
+| Satu library Expo Device Access dari modul (10%) | `expo-location` di `functions/lokasi.ts`: `requestForegroundPermissionsAsync()`, `getCurrentPositionAsync()`, `reverseGeocodeAsync()` |
+| Satu library Expo Device Access lain, bukan location, camera, atau document-picker (10%) | `expo-haptics` di `functions/getar.ts`: `notificationAsync()` dengan pola `Success` dan `Error` |
+| PDF 5–10 halaman tentang alur logika kode (10%) | `docs/Modul5-Sigit-Alur-Logika.pdf` |
+
+Bagian Bayhaqy dan Aditya menyusul.
+
+## Sigit: card Lokasi Anda di Detail Praktik
+
+1. Di bawah card praktik ada card `Lokasi Anda` dengan tombol `Cek lokasi saya`.
+2. Saat tombol ditekan, `cekLokasi()` memanggil `ambilLokasiSaya()`: minta izin lokasi, ambil koordinat GPS, lalu ubah koordinat menjadi nama kota (hanya Android dan iOS).
+3. Kalau berhasil, tampil `Kota Anda`, `Koordinat`, dan hasil `cekKotaPraktik()`: apakah praktik ada di kota yang sama. HP bergetar dengan pola berhasil.
+4. Kalau izin ditolak atau GPS mati, tampil pesan gagal (small, danger) dan HP bergetar dengan pola gagal.
+5. Selama GPS dicari, tombol diganti `Memuat`.
+
+Teks dan ikon baru ada di STANDAR bagian 6 dan 7.
+
+## Persiapan demo
+
+- Apa beda izin foreground dan background? Kenapa izin diminta saat tombol ditekan, bukan saat halaman dibuka?
+- Apa yang terjadi kalau izin ditolak? Tunjukkan baris `Promise.reject(...)` dan `catch` yang menangkapnya.
+- Apa itu reverse geocoding? Kenapa dilewati di web?
+- Kenapa `getarkanHP()` tidak memakai `await`, dan kenapa ada `.catch()` kosong?
+- Bagaimana cara membaca dokumentasi library Expo untuk mencari function yang dibutuhkan?
+
+Latih modifikasi ini tanpa AI: ganti `Accuracy.Balanced` menjadi `Accuracy.High`, ganti pola getar menjadi `impactAsync()`, atau tampilkan nama jalan (`street`) dari hasil reverse geocoding.
+
+---
+
+# Tugas Modul 4: Database dan Autentikasi
+
+Modul 4 menambahkan akun. Pengguna harus masuk dulu sebelum bisa membuka app, dan sesinya tetap tersimpan setelah app ditutup. Login Supabase sudah di-merge lewat PR #15. Hasil Modul 1 sampai 3 harus tetap jalan.
+
+Sebelum menjalankan app, salin `.env.example` menjadi `.env`, lalu isi alamat dan kunci Supabase kelompok. File `.env` tidak boleh di-commit (sudah ada di `.gitignore`).
+
+## Yang dinilai saat demo
+
+Alur login dipakai bersama, jadi **semua orang harus bisa menjelaskan keempat kriteria**. Saat demo, tunjuk juga bagian yang ada di file milikmu sendiri.
+
+| Kriteria (bobot) | Letak kode |
+|---|---|
+| Secure Token Storage (5%) | `lib/supabase.ts`: adapter `penyimpananAman` memakai `expo-secure-store` di HP dan `localStorage` di web, lalu dipasang di `createClient(..., { auth: { storage } })` |
+| Supabase Auth Flow: sign up, sign in, sign out, loading (10%) | `app/(auth)/daftar.tsx` (`signUp`), `app/(auth)/masuk.tsx` (`signInWithPassword`), `keluar()` di `context/AuthContext.tsx` (`signOut`). Loading: state `memuat` di Masuk dan Daftar, `isLoading` di AuthContext |
+| Global AuthContext dan real-time session subscription (5%) | `context/AuthContext.tsx`: `createContext`, `getSession()`, `onAuthStateChange()` dengan `unsubscribe()` di cleanup, dan custom hook `useAuth()` |
+| Route Protection Guards (5%) | `PenjagaHalaman` di `app/_layout.tsx`: `useSegments()` dan `router.replace("/masuk")` atau `router.replace("/")` |
+
+| Orang | Bagian di file sendiri |
+|---|---|
+| Sigit | Route guard dan layar memuat sesi di `app/_layout.tsx`. Sapaan Beranda memakai nama akun dari `useAuth()` |
+| Bayhaqy | Halaman Masuk dan Daftar (sign in, sign up, loading), `context/AuthContext.tsx`, `lib/supabase.ts` |
+| Aditya | Profil: nama dan email dari `useAuth()`, tombol `Keluar` → `konfirmasiKeluar(keluar)` → `signOut()` → route guard membawa ke Masuk |
+
+## Persiapan demo
+
+- Kenapa token disimpan di SecureStore, bukan di `constants/` atau state biasa? Apa yang terjadi pada sesi kalau app ditutup lalu dibuka lagi?
+- Kapan `onAuthStateChange` dipanggil? Kenapa perlu `unsubscribe()` di cleanup `useEffect`?
+- Kenapa route guard memakai `router.replace()`, bukan `router.push()`?
+- Apa gunanya `isLoading`? Apa yang terlihat kalau dihapus?
+- Kenapa `useAuth()` tidak bisa dipanggil di `RootLayout` langsung?
+
+Latih modifikasi ini tanpa AI: ubah teks sapaan Beranda kalau nama akun kosong, tampilkan email akun di Beranda, atau tambah halaman yang hanya boleh dibuka setelah masuk.
+
+---
+
+# Tugas Modul 3: Asynchronous dan API Call
+
+Modul 3 mengganti sumber data halaman utama. Data tidak lagi dibaca langsung dari `constants/`, tapi diambil lewat internet dengan `fetch()`. Hasil Modul 1 dan Modul 2 harus tetap jalan. Kalau tugas Modul 2-mu belum selesai, selesaikan dulu (bagian Modul 2 di bawah), baru lanjut ke sini.
+
+Codelab (40%) dikerjakan di lab, di project terpisah ("anime-hunter" dari modul), bukan di repo ini.
+
+## Yang dinilai saat demo
+
+Demo tetap **sendiri-sendiri**, tanpa membuka modul dan tanpa AI di code editor. Setiap orang harus bisa menunjukkan ketiga kriteria dari file miliknya sendiri:
+
+| Kriteria (bobot) | Sigit | Bayhaqy | Aditya |
+|---|---|---|---|
+| Ambil data dari External API, masuk ke object ber-`interface` (10%) | `praktik.json` → `Praktik[]` | `janjiTemu.json` → `JanjiTemu[]` | `pasien.json` → satu `Pasien` |
+| Async function buatan sendiri dan bawaan (10%) | `muatPraktik()` di Beranda dan Detail Praktik | `muatJanji()` di Janji Temu dan Detail Janji Temu | `muatPasien()` di Profil |
+| `.then()`, `resolve()`, `reject()` (10%) | `ambilDaftarPraktik()` dan `ambilPraktik()` di `functions/praktik.ts` | `ambilDaftarJanji()` dan `ambilJanji()` di `functions/statusJanji.ts` | `ambilPasien()` di `functions/profil.ts` |
+
+Async function bawaan yang dipakai semua orang adalah `fetch()` dan `response.json()`. Sisanya menjawab pertanyaan (15%) dan modifikasi kode langsung (15%).
+
+## Sumber data: file JSON di repo ini
+
+Kita belum punya server sendiri. Sebagai gantinya, data disimpan sebagai file JSON di folder `api/`. Repo `DevJamHub/NakesaMobile` publik, jadi GitHub menyediakan setiap file di `main` lewat alamat internet. App bisa mengambilnya dengan `fetch()` (GET request) seperti API sungguhan.
+
+```
+api/
+├── praktik.json      array 5 praktik, isinya sama dengan constants/praktik.ts (Sigit)
+├── janjiTemu.json    array 6 janji, isinya sama dengan constants/janjiTemu.ts (Bayhaqy)
+└── pasien.json       satu object pasien, isinya sama dengan constants/pasien.ts (Aditya)
+```
+
+Endpoint-nya `https://raw.githubusercontent.com/DevJamHub/NakesaMobile/main/api/praktik.json`. Untuk data lain, ganti nama filenya. Bagian depan alamat disimpan sekali di `constants/api.ts`:
+
+```ts
+export const alamatApi = "https://raw.githubusercontent.com/DevJamHub/NakesaMobile/main/api";
+```
+
+Yang perlu diingat:
+- File di `api/` **hanya diambil lewat `fetch()`, jangan di-`import`**. Kalau di-import, datanya ikut masuk ke dalam app dan tidak lagi diambil dari API.
+- GitHub hanya menyediakan file yang sudah ada di `main`. Karena itu file JSON di-merge paling dulu (langkah 1). Sebelum di-merge, `fetch()` mendapat jawaban 404.
+- GitHub menyimpan cache selama 5 menit. Kalau isi JSON diubah, app baru melihat perubahannya paling lama 5 menit setelah di-merge.
+- Isi JSON harus sama dengan `constants/`. `constants/` tetap ada karena masih dipakai langsung oleh bagian lain: `JanjiTemuCard` mencari praktik dengan `getPraktik()`, sapaan Beranda memakai nama pasien, dan Beranda memakai `getJanjiBerikutnya()`. Kalau mengubah data, ubah di kedua tempat.
+- JSON lebih ketat dari TypeScript: nama field dan teks wajib pakai tanda kutip dua, tidak boleh ada koma setelah item terakhir, dan tidak boleh ada komentar. Field opsional yang kosong cukup tidak ditulis.
+
+Tanyakan ke asisten di awal pekan apakah file JSON dari GitHub sudah dihitung sebagai "External API". Kalau tidak, yang berubah hanya alamat dan isi datanya. Pola function di bawah tetap sama.
+
+## Pola mengambil data
+
+Polanya mengikuti contoh `getUser()` dan `apicall.tsx` di modul (halaman 12 dan 15). Setiap orang menulis versinya sendiri untuk datanya, karena ketiga kriteria harus ada di file masing-masing. Contoh di bawah milik Sigit.
+
+**1. Function di `functions/`: `new Promise`, `fetch()`, `.then()`, `resolve()`, `reject()`**
+
+```ts
+export function ambilDaftarPraktik(): Promise<Praktik[]> {
+    return new Promise((resolve, reject) => {
+        fetch(`${alamatApi}/praktik.json`)
+            .then((response) => {
+                if (response.ok) {
+                    resolve(response.json());
+                } else {
+                    reject("Data tidak ditemukan di server.");
+                }
+            })
+            .catch(() => {
+                reject("Periksa koneksi internet Anda, lalu coba lagi.");
+            });
+    });
+}
+```
+
+- `response.ok` bernilai `true` kalau server menjawab berhasil (status 200). Kalau alamatnya salah, server menjawab 404 dan `ok` bernilai `false`.
+- `.catch()` jalan kalau `fetch()` sama sekali tidak sampai ke server, misalnya karena internet mati. Tanpa `.catch()`, Promise ini tidak pernah selesai dan halaman terus menampilkan `Memuat`.
+
+**2. Mengambil satu data: `.then()` mengembalikan nilai baru**
+
+```ts
+export function ambilPraktik(idPraktik: number): Promise<Praktik | undefined> {
+    return ambilDaftarPraktik().then((daftarPraktik) =>
+        daftarPraktik.find((item) => item.idPraktik === idPraktik)
+    );
+}
+```
+
+Nilai yang di-return callback `.then()` menjadi isi Promise baru (modul gambar 1.4.2). Kalau id-nya tidak ada, hasilnya `undefined`, lalu halaman detail menampilkan `EmptyState` tidak ditemukan seperti di Modul 2.
+
+**3. Halaman: async function buatan sendiri di dalam `useEffect`**
+
+```tsx
+const [daftarPraktik, setDaftarPraktik] = useState<Praktik[]>([]);
+const [sedangMemuat, setSedangMemuat] = useState<boolean>(true);
+const [pesanGagal, setPesanGagal] = useState<string>("");
+
+useEffect(() => {
+    const muatPraktik = async () => {
+        try {
+            const hasil = await ambilDaftarPraktik();
+            setDaftarPraktik(hasil);
+        } catch (pesan) {
+            setPesanGagal(String(pesan));
+        }
+        setSedangMemuat(false);
+    };
+    muatPraktik();
+}, []);
+```
+
+- Dependency `[]` artinya data diambil sekali, saat halaman pertama dibuka. Halaman detail memakai dependency id-nya, misalnya `[idPraktik]`.
+- `useEffect(async () => ...)` tidak boleh. Function `async` selalu mengembalikan Promise, sedangkan `useEffect` hanya boleh mengembalikan function pembersih atau tidak mengembalikan apa-apa. Karena itu async function-nya dibuat di dalam, lalu dipanggil.
+- `await` menunggu Promise selesai. Kalau Promise di-`reject`, baris setelah `await` dilewati dan kode lompat ke `catch`, dengan `pesan` berisi teks dari `reject(...)`.
+
+**4. Tampilan selama memuat dan kalau gagal**
+
+| Keadaan | Yang tampil |
+|---|---|
+| `sedangMemuat` bernilai `true` | component `Memuat` |
+| `pesanGagal` tidak kosong | `EmptyState` dengan judul `Gagal memuat data`, pesan dari `pesanGagal`, dan ikon `cloud-offline-outline` |
+| selain itu | isi halaman seperti di Modul 2 |
+
+Cara mengetes keadaan gagal: ubah nama file di `fetch()` menjadi nama yang tidak ada (404, `reject` yang pertama), atau matikan internet (`reject` di `.catch()`). Kembalikan lagi sebelum commit.
+
+## Urutan kerja Modul 3
+
+**Langkah 1: Data di `main` (semua orang, PR kecil).** Merge secepatnya, karena `fetch()` hanya bisa mengambil file yang sudah ada di `main`.
+
+| Orang | Yang dibuat |
+|---|---|
+| Sigit | `api/praktik.json`, `constants/api.ts`, `components/Memuat.tsx`, `type Praktik` diubah menjadi `interface Praktik`. Teks dan ikon baru Modul 3 ditambahkan ke STANDAR bagian 6 dan 7, dan batasan Modul 3 ke ATURAN.md dan AGENTS.md |
+| Bayhaqy | `api/janjiTemu.json`, `type JanjiTemu` diubah menjadi `interface JanjiTemu` |
+| Aditya | `api/pasien.json` (`Pasien` sudah berupa `interface`) |
+
+Langkah 1 Bayhaqy dan Aditya tidak bergantung pada tugas Modul 2 mereka. Kerjakan di branch terpisah, walaupun Modul 2 belum selesai.
+
+**Langkah 2: Halaman masing-masing.** Setelah langkah 1 di-merge, mulai dari `main` terbaru (ATURAN bagian "Alur kerja GitHub"). Ketiganya bekerja bersamaan. Tidak ada langkah penyatuan, karena setiap orang mengambil datanya sendiri.
+
+---
+
+## Sigit: Beranda dan Detail Praktik
+
+**File di luar `app/`**
+- [ ] Langkah 1 (tabel di atas)
+- [ ] `components/Memuat.tsx`, tanpa props: `ActivityIndicator` (`size="large"`, warna primary) dan teks `Memuat data…` (small), di tengah dengan `padding: 24` dan `gap: 8` seperti `EmptyState`. Dipakai ketiga orang.
+- [ ] `functions/praktik.ts`:
+  - `ambilDaftarPraktik()` dan `ambilPraktik(idPraktik)` sesuai pola di atas
+  - `cariPraktik(daftarPraktik, kataKunci)`: sekarang menerima daftar praktik sebagai parameter, tidak lagi membaca `praktiks` dari `constants/`
+  - `getPraktik(idPraktik)` tidak diubah, karena dipakai `JanjiTemuCard`
+
+**Beranda (`app/(tabs)/index.tsx`)**
+1. State baru `daftarPraktik`, `sedangMemuat`, dan `pesanGagal`. `daftarPraktik` diisi oleh `muatPraktik()` di `useEffect` dengan dependency `[]`. `hasilPraktik` awalnya `[]`, tidak lagi `praktiks`.
+2. `useEffect` pencarian sekarang memakai dependency `[kataKunci, daftarPraktik]` dan memanggil `cariPraktik(daftarPraktik, kataKunci)`. Dengan begitu daftar ikut terisi saat data selesai dimuat, bukan hanya saat ada ketikan.
+3. `ListEmptyComponent` memilih satu dari tiga: `Memuat`, `EmptyState` gagal, atau `EmptyState` `Belum ada praktik`. Sapaan, kolom cari, dan kategori tetap tampil selama memuat.
+
+**Detail Praktik (`app/praktik/[idPraktik].tsx`)**
+1. State `praktik` (`Praktik | undefined`), `sedangMemuat`, dan `pesanGagal`, diisi oleh `muatPraktik()` yang memanggil `ambilPraktik(Number(idPraktik))`, dengan dependency `[idPraktik]`.
+2. Urutan pengecekan: `Memuat`, lalu gagal, lalu `Praktik tidak ditemukan` (Modul 2), lalu `PraktikCard`. Tombol `Kembali` tampil di semua keadaan.
+
+---
+
+## Bayhaqy: Janji Temu dan Detail Janji Temu
+
+Selesaikan dulu tugas Modul 2 (Chip di Janji Temu dan halaman Detail Janji Temu), karena Modul 3 mengubah halaman yang sama.
+
+**File di luar `app/`**
+- [ ] Langkah 1 (tabel di atas)
+- [ ] `functions/statusJanji.ts`:
+  - `ambilDaftarJanji()` dan `ambilJanji(idJanji)`, sesuai pola Sigit, untuk `janjiTemu.json`
+  - `getJanjiAkanDatang` dan `getRiwayatJanji` diberi parameter `daftarJanji: JanjiTemu[] = janjiTemus`, dan `getRiwayatJanji` memanggil `getJanjiAkanDatang(daftarJanji)`. Nilai bawaan `= janjiTemus` membuat `getJanjiBerikutnya()` di Beranda tetap jalan tanpa diubah, sedangkan halaman Janji Temu mengirim data dari API.
+
+**Janji Temu (`app/(tabs)/janji-temu.tsx`)**
+1. State baru `semuaJanji`, `sedangMemuat`, dan `pesanGagal`. `semuaJanji` diisi oleh `muatJanji()` di `useEffect` dengan dependency `[]`.
+2. `useEffect` pilihan sekarang memakai dependency `[pilihan, semuaJanji]` dan mengirim `semuaJanji` ke `getJanjiAkanDatang` atau `getRiwayatJanji`.
+3. Selama memuat, tampilkan `Memuat`. Kalau gagal, tampilkan `EmptyState` gagal. Chip tetap tampil.
+
+**Detail Janji Temu (`app/janji/[idJanji].tsx`)**
+1. Janji diambil dengan `ambilJanji(Number(idJanji))` di `muatJanji()`, dengan dependency `[idJanji]`.
+2. Urutan pengecekan sama dengan Detail Praktik: `Memuat`, lalu gagal, lalu `Janji temu tidak ditemukan`, lalu isi halaman.
+
+`JanjiTemuCard` tetap memakai `getPraktik()` dari `constants/`, jadi tidak perlu diubah.
+
+---
+
+## Aditya: Profil
+
+Selesaikan dulu tugas Modul 1 dan 2 (Profil dan Ubah Kata Sandi). Ubah Kata Sandi tidak berubah di Modul 3, karena menyimpan data butuh POST, sedangkan modul ini hanya membahas GET.
+
+**File di luar `app/`**
+- [ ] Langkah 1 (tabel di atas). Isi `api/pasien.json` adalah satu object, bukan array. Field `alamat` dan `foto` tetap tidak ditulis, supaya `Belum diisi` dan inisial tetap tampil.
+- [ ] `functions/profil.ts`: `ambilPasien(): Promise<Pasien>`, sesuai pola Sigit, untuk `pasien.json`
+
+**Profil (`app/(tabs)/profil.tsx`)**
+1. State `dataPasien` (`Pasien | undefined`), `sedangMemuat`, dan `pesanGagal`. `dataPasien` diisi oleh `muatPasien()` di `useEffect` dengan dependency `[]`.
+2. Selama memuat, tampilkan `Memuat` di bawah judul `Profil`. Kalau gagal, tampilkan `EmptyState` gagal.
+3. Kalau berhasil, avatar, nama, email, dan baris info dari `buatInfoProfil(dataPasien)` tampil seperti di Modul 1. Tombol, card kunci aplikasi, dan card privasi tetap tampil di semua keadaan.
+
+Halaman Aditya tidak dipakai halaman lain. Kalau belum selesai, app tetap jalan dan bisa didemokan.
+
+---
+
+## Persiapan demo
+
+Siapkan jawaban untuk pertanyaan ini, dengan menunjuk baris di kodemu sendiri:
+- Apa beda synchronous dan asynchronous? Kenapa `fetch()` harus asynchronous?
+- Apa itu Promise? Kapan `resolve()` dipanggil, kapan `reject()`, dan apa yang tampil di layar kalau `reject()` dipanggil?
+- Apa beda `await` dan `.then()`? Keduanya ada di kodemu.
+- Kenapa `useEffect(async () => ...)` tidak boleh?
+- Apa itu endpoint, GET, response, dan `response.ok`?
+- Apa yang dicek oleh `interface`? TypeScript hanya memeriksa kode saat ditulis. Kalau nama field di JSON salah, TypeScript tidak tahu, dan datanya tampil `undefined` di layar.
+- Apa beda `resolve()` di dalam `new Promise(...)` dengan `Promise.resolve(nilai)`? `Promise.resolve(nilai)` dan `Promise.reject(pesan)` adalah cara singkat membuat Promise yang langsung selesai (modul bagian 1.4). Kita memakai `new Promise(...)` karena hasilnya baru ada setelah `fetch()` selesai.
+
+Latih modifikasi ini tanpa AI:
+- Buat function `tunggu(ms)` seperti `delay()` di codelab, lalu pakai `await tunggu(2000)` sebelum mengambil data, supaya `Memuat` terlihat lebih lama.
+- Ubah alamat `fetch()` supaya gagal, lalu jelaskan `reject` mana yang jalan.
+- Tambah atau ubah satu data di file JSON, lalu tunjukkan bahwa app ikut berubah tanpa mengubah kode.
+
+## Modul 3 dianggap selesai kalau
+
+- [ ] Ketiga kriteria nilai ada di file milikmu sendiri (tabel "Yang dinilai saat demo")
+- [ ] Halamanmu menampilkan `Memuat`, lalu data dari `api/`, dan menampilkan pesan gagal kalau alamatnya salah atau internet mati
+- [ ] Tidak ada `import` dari folder `api/`
+- [ ] Semua halaman Modul 1 dan 2 masih jalan, di Expo Go dan di web
+- [ ] Teks, warna, dan ikon baru hanya dari STANDAR.md
+- [ ] Format komentar ada, dan EXPLANATION menjelaskan `Promise`, `resolve`, `reject`, `.then()`, `async`, `await`, dan `fetch()`
+- [ ] `npx expo lint` dan `npx tsc --noEmit` tidak error, cek GitHub di PR hijau ✅
+- [ ] Kamu bisa menjelaskan setiap baris dan mengubahnya langsung tanpa AI
+
+---
+
+# Tugas Modul 2: State, Hooks, dan Navigasi (harus tetap jalan)
 
 Modul 2 menambah state, hooks, dan pindah halaman ke app yang sama. Semua hasil Modul 1 harus tetap jalan, karena semua modul diperiksa lagi di akhir semester.
 

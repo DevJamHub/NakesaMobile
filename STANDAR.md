@@ -124,6 +124,10 @@ Hanya Ionicons dari `@expo/vector-icons`. Ikon keterangan pakai versi `-outline`
 
 Ikon yang dipakai app lama: `search`, `location-outline`, `calendar-outline`, `time-outline`, `chevron-forward`, `call-outline`, `person-outline`, `home-outline`, `create-outline`, `key-outline`, `log-out-outline`, `finger-print`, `shield-checkmark-outline`, `logo-whatsapp`, `leaf-outline`.
 
+Ikon tambahan Modul 3: `cloud-offline-outline` (tampilan gagal memuat data).
+
+Ikon tambahan Modul 5: `locate-outline` (koordinat GPS).
+
 ## 7. Bahasa dan teks baku
 
 - Bahasa Indonesia yang sopan, sapa pengguna dengan **Anda** (bukan "kamu").
@@ -156,6 +160,27 @@ Teks tambahan Modul 2:
 | Ubah kata sandi, pesan salah | `Kata sandi minimal 8 karakter.`, `Kata sandi baru tidak sama.` (small, warna danger) |
 | Ubah kata sandi, tombol | `Simpan` (utama), `Batal` (polos) |
 | Ubah kata sandi, pop-up | belum benar: `Lengkapi semua kolom dengan benar.`, berhasil: `Kata sandi berhasil diubah.` |
+
+Teks tambahan Modul 3:
+
+| Tempat | Teks |
+|---|---|
+| Selama memuat data (component `Memuat`) | `Memuat data…` (small) di bawah `ActivityIndicator` besar warna primary |
+| Gagal memuat data (`EmptyState`, ikon `cloud-offline-outline`) | judul `Gagal memuat data`, pesan dari `reject()` |
+| Pesan `reject()`, server menjawab gagal (misalnya 404) | `Data tidak ditemukan di server.` |
+| Pesan `reject()`, tidak sampai ke server | `Periksa koneksi internet Anda, lalu coba lagi.` |
+
+Teks tambahan Modul 5 (card lokasi di Detail Praktik):
+
+| Tempat | Teks |
+|---|---|
+| Judul card (h3) dan keterangan awal (small) | `Lokasi Anda`, `Cek apakah praktik ini ada di kota Anda.` |
+| Tombol | `Cek lokasi saya` (kedua, `location-outline`) |
+| Label baris info | `Kota Anda` (`location-outline`), `Koordinat` (`locate-outline`) |
+| Kota tidak didapat | `Belum diketahui` |
+| Hasil cek kota (bodyStrong) | `Praktik ini ada di kota Anda.`, `Praktik ini ada di luar kota Anda.`, `Kota Anda belum diketahui.` |
+| Pesan gagal (small, warna danger) | izin ditolak: `Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan HP Anda.`, GPS gagal: `Lokasi tidak bisa diambil. Pastikan GPS menyala, lalu coba lagi.` |
+| Pop-up izin lokasi iPhone (`app.json`) | `Nakesa memakai lokasi Anda untuk mengecek apakah praktik ada di kota Anda.` |
 
 ## 8. Data profesi
 

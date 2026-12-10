@@ -4,15 +4,18 @@
 export { getProfesi } from "./profesi";
 export { getNakes } from "./nakes";
 export { getLayanan } from "./layanan";
-export { cariPraktik, getPraktik } from "./praktik";
+export { ambilDaftarPraktik, ambilPraktik, cariPraktik, getPraktik } from "./praktik";
 export { alamatPraktik, formatRupiah, getInisial, labelHarga, namaBergelar, namaDepan, sapaan, subjudulPraktik } from "./format";
 export { tampilkanPesan } from "./pesan";
+export { ambilLokasiSaya, cekKotaPraktik, formatKoordinat } from "./lokasi";
+export { getarkanHP } from "./getar";
 
 // ===== Bayhaqy =====
 export { tanggalHariIni, formatTanggal, tanggalRamah, formatJam } from "./tanggal";
-export { getStatusJanji, getJanjiAkanDatang, getRiwayatJanji, getJanjiBerikutnya, getJanji } from "./statusJanji";
+export { getStatusJanji, getJanjiAkanDatang, getRiwayatJanji, getJanjiBerikutnya, getJanji, ambilDaftarJanji, ambilJanji } from "./statusJanji";
 export { pesanWhatsApp } from "./whatsapp";
 export { ambilHariLibur, ambilHariLiburDenganBatas, cekHariLibur } from "./hariLibur";
 export { konfirmasiKeluar } from "./profil";
 
 // ===== Aditya =====
+export { ambilPasien, buatInfoProfil, hitungUmur } from "./profil";
