@@ -7,6 +7,7 @@ export { nakeses } from "./nakes";
 export { layanans } from "./layanan";
 export { praktiks } from "./praktik";
 export { pasien } from "./pasien";
+export { alamatApi } from "./api";
 
 // ===== Bayhaqy =====
 export { janjiTemus } from "./janjiTemu";

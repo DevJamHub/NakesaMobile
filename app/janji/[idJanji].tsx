@@ -3,9 +3,10 @@
 1.2: Function Kembali
 1.3: Default Function
     2.1: Ambil idJanji dari Alamat
-    2.2: Kalau Janji Tidak Ditemukan
-    2.3: Variable & Function Tombol
-    2.4: Main Render
+    2.2: State & Effect Ambil Data Janji (Modul 3)
+    2.3: Memuat, Gagal, atau Tidak Ditemukan
+    2.4: Variable & Function Tombol
+    2.5: Main Render
         3.1: Card Janji Temu
         3.2: Card Status
         3.3: Info Hari Libur (Modul 3)
@@ -13,11 +14,13 @@
 ========================================================= */
 
 // 1.1: Import Section
-import { Badge, EmptyState, InfoHariLibur, JanjiTemuCard, Tombol } from "@/components";
+import { Badge, EmptyState, InfoHariLibur, JanjiTemuCard, Memuat, Tombol } from "@/components";
 import { pasien } from "@/constants";
-import { getJanji, getStatusJanji, pesanWhatsApp, tampilkanPesan } from "@/functions";
+import { ambilJanji, getStatusJanji, pesanWhatsApp, tampilkanPesan } from "@/functions";
 import { janjiTemuStyles } from "@/styles";
+import type { JanjiTemu } from "@/types";
 import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 // 1.2: Function Kembali
@@ -34,27 +37,49 @@ export default function DetailJanjiTemu() {
 
     // 2.1: Ambil idJanji dari Alamat
     const { idJanji } = useLocalSearchParams<{ idJanji: string }>(); // [2]
-    const janji = getJanji(Number(idJanji)); // [3]
 
-    // 2.2: Kalau Janji Tidak Ditemukan
-    if (janji === undefined) {
+    // 2.2: State & Effect Ambil Data Janji (Modul 3)
+    const [janji, setJanji] = useState<JanjiTemu | undefined>(undefined);
+    const [sedangMemuat, setSedangMemuat] = useState<boolean>(true);
+    const [pesanGagal, setPesanGagal] = useState<string>("");
+
+    useEffect(() => {
+        const muatJanji = async () => {
+            try {
+                const hasil = await ambilJanji(Number(idJanji)); // [3]
+                setJanji(hasil);
+            } catch (pesan) {
+                setPesanGagal(String(pesan));
+            }
+            setSedangMemuat(false);
+        };
+        muatJanji();
+    }, [idJanji]); // [11]
+
+    // 2.3: Memuat, Gagal, atau Tidak Ditemukan
+    if (sedangMemuat || pesanGagal !== "" || janji === undefined) {
         return (
         <ScrollView style={janjiTemuStyles.layar} contentContainerStyle={janjiTemuStyles.isi}>
-            <EmptyState judul="Janji temu tidak ditemukan" />
+            {sedangMemuat ? (
+                <Memuat />
+            ) : pesanGagal !== "" ? (
+                <EmptyState judul="Gagal memuat data" pesan={pesanGagal} ikon="cloud-offline-outline" />
+            ) : (
+                <EmptyState judul="Janji temu tidak ditemukan" />
+            )}
             <Tombol judul="Kembali" jenis="kedua" onPress={kembali} />
         </ScrollView>
         ); // [4]
     }
-    
 
-    // 2.3: Variable & Function Tombol
+    // 2.4: Variable & Function Tombol
     const status = getStatusJanji(janji);
 
     const tanyaWhatsApp = () => {
         tampilkanPesan("Pesan WhatsApp", pesanWhatsApp(janji, pasien.namaLengkap));
     }; // [5]
 
-    // 2.4: Main Render
+    // 2.5: Main Render
     return (
     <ScrollView style={janjiTemuStyles.layar} contentContainerStyle={janjiTemuStyles.isi}>{/*[6]*/}
 
@@ -90,11 +115,15 @@ export default function DetailJanjiTemu() {
 [2]: Nama file ini [idJanji].tsx (dynamic route), jadi alamat /janji/1, /janji/2, dan seterusnya dibuka oleh
 file yang sama. useLocalSearchParams() mengambil nilai di dalam kurung siku dari alamat yang sedang dibuka.
 <{ idJanji: string }> memberi tahu TypeScript bentuknya. Nilai dari alamat selalu berupa teks, misalnya "1".
-[3]: Number() mengubah teks "1" menjadi angka 1, lalu getJanji() mencari janjinya dengan find().
-Hasilnya object JanjiTemu, atau undefined kalau tidak ada janji dengan id itu.
-[4]: Kalau id tidak ditemukan (misalnya /janji/99), tampilkan EmptyState dan tombol Kembali supaya app
-tidak error. return di sini menghentikan function, jadi kode di bawahnya tidak dijalankan.
-Setelah blok if ini, TypeScript tahu janji pasti ada (bukan undefined).
+[3]: Number() mengubah teks "1" menjadi angka 1. muatJanji adalah async function buatan sendiri, dan await
+menunggu Promise dari ambilJanji() (functions/statusJanji.ts), yang mengambil api/janjiTemu.json dengan
+fetch() lalu mencari janjinya dengan .then() dan find(). Hasilnya object JanjiTemu, atau undefined kalau
+tidak ada janji dengan id itu. Kalau Promise di-reject, kode lompat ke catch dan pesanGagal diisi.
+[4]: Urutan pengecekan sama dengan Detail Praktik: Memuat, lalu gagal, lalu "Janji temu tidak ditemukan"
+(misalnya /janji/99). Tombol Kembali tetap tampil supaya pengguna tidak terjebak. return di sini
+menghentikan function, jadi kode di bawahnya tidak dijalankan. Setelah blok if ini, TypeScript tahu
+janji pasti ada (bukan undefined). Semua hook (useState, useEffect) ditulis SEBELUM return ini, karena
+React mewajibkan urutan hook selalu sama setiap render.
 [5]: Arrow function untuk tombol WhatsApp. pesanWhatsApp() membuat teks pesan dari janji ini dan nama pasien
 (pasien.namaLengkap dari @/constants, yaitu "Budi Santoso"). tampilkanPesan() memunculkan pop-up berjudul
 "Pesan WhatsApp", dan tetap muncul di web. Membuka aplikasi WhatsApp sungguhan menunggu modul berikutnya.
@@ -109,4 +138,6 @@ ikon logo-whatsapp, "kedua" putih bergaris primary. onPress={kembali} meneruskan
 nasional dari External API Nager.Date dan mengecek apakah tanggal janji ini hari libur. Selama menunggu
 server, muncul loading; kalau gagal, muncul pesan dan tombol "Coba lagi". Bagian lain halaman ini tetap
 tampil tanpa menunggu API, karena request-nya berjalan asynchronous di dalam component itu.
+[11]: Dependency [idJanji] artinya data diambil saat halaman dibuka, dan diambil lagi kalau id di alamat
+berubah. useEffect(async () => ...) tidak boleh, jadi async function dibuat di dalam lalu dipanggil.
 =================================================================*/
