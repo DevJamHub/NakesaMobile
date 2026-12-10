@@ -7,6 +7,8 @@ export { getLayanan } from "./layanan";
 export { ambilDaftarPraktik, ambilPraktik, cariPraktik, getPraktik } from "./praktik";
 export { alamatPraktik, formatRupiah, getInisial, labelHarga, namaBergelar, namaDepan, sapaan, subjudulPraktik } from "./format";
 export { tampilkanPesan } from "./pesan";
+export { ambilLokasiSaya, cekKotaPraktik, formatKoordinat } from "./lokasi";
+export { getarkanHP } from "./getar";
 
 // ===== Bayhaqy =====
 export { tanggalHariIni, formatTanggal, tanggalRamah, formatJam } from "./tanggal";

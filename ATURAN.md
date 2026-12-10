@@ -37,6 +37,13 @@ Mulai Modul 3, setiap orang juga harus punya kriteria Modul 3 di file miliknya (
 - Async function buatan sendiri (`muat...()`) dan bawaan (`fetch()`, `response.json()`)
 - `.then()`, `resolve()`, dan `reject()`
 
+## Batasan Modul 5
+
+- Fitur perangkat memakai library Expo yang dipasang dengan `npx expo install <nama-package>`: satu dari modul (`expo-location`, `expo-camera`, atau `expo-document-picker`) dan satu library akses perangkat lain (bukan ketiganya). Bilang dulu ke kelompok sebelum memasang package baru.
+- Izin diminta tepat saat fitur dipakai (misalnya saat tombol ditekan), bukan saat app dibuka. Kalau izin ditolak, tampilkan pesan, jangan sampai app error.
+- Pemanggilan library ditaruh di `functions/`, halaman hanya memanggil function itu.
+- Halaman harus tetap jalan di web, walaupun fiturnya terbatas di browser.
+
 ## Batasan Modul 4
 
 - Login memakai klien `supabase` dari `lib/supabase.ts`. Sesi disimpan dengan `expo-secure-store` (di web `localStorage`).

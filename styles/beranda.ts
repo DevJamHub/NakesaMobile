@@ -195,12 +195,46 @@ export const berandaStyles = StyleSheet.create({
     // Detail Praktik
     isiDetail: {
         padding: 16,
+        paddingBottom: 32,
         gap: 16,
     },
+
+    // Card lokasi (Modul 5)
+    kartuLokasi: {
+        backgroundColor: warna.surface,
+        borderRadius: 16,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: warna.border,
+        gap: 12,
+        ...bayangan,
+    },
+
+    judulKartu: {
+        fontSize: 17,
+        lineHeight: 23,
+        fontWeight: "600",
+        color: warna.text,
+    },
+
+    hasilKota: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: "600",
+        color: warna.text,
+    },
+
+    pesanSalah: {
+        fontSize: 14,
+        lineHeight: 20,
+        color: warna.danger,
+    }, // [2]
 });
 
 /* ======================== EXPLANATION ========================
 [1]: Bayangan dipakai di dua tempat (kolom cari dan card praktik), jadi disimpan di satu variabel.
 Tanda ...bayangan (spread) menyalin semua isinya ke dalam style yang membutuhkan.
-shadow... untuk iPhone, elevation untuk Android.
+shadow... untuk iPhone, elevation untuk Android. Card lokasi di Detail Praktik juga memakainya.
+[2]: Style card lokasi (Modul 5): judul h3, hasil cek kota bodyStrong, dan pesan gagal small warna danger
+(STANDAR bagian 2 dan 5).
 =================================================================*/
