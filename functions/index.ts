@@ -19,3 +19,5 @@ export { konfirmasiKeluar } from "./profil";
 
 // ===== Aditya =====
 export { ambilPasien, buatInfoProfil, hitungUmur } from "./profil";
+export { formatUkuranFile, namaJenisFile, pilihDokumen } from "./dokumen";
+export { pilihFotoProfil } from "./fotoProfil";

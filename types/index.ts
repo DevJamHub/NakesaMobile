@@ -15,3 +15,4 @@ export type { StatusJanji, JanjiTemu, InfoStatusJanji } from "./janjiTemu";
 export type { HariLibur, StatusCekLibur } from "./hariLibur";
 
 // ===== Aditya =====
+export type { DokumenKesehatan } from "./dokumen";

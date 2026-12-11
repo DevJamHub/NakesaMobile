@@ -30,6 +30,12 @@
         {
           "locationWhenInUsePermission": "Nakesa memakai lokasi Anda untuk mengecek apakah praktik ada di kota Anda."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Nakesa membuka galeri untuk memilih foto profil Anda."
+        }
       ]
     ],
     "experiments": {

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Alur Logika Kode Nakesa - Modul 5 - Aditya</title>
+<style>
+    @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-size: 10pt;
+        line-height: 1.45;
+        color: #10201D;
+        margin: 0;
+    }
+    h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6pt; color: #0F766E; }
+    h2 {
+        font-size: 13.5pt; color: #0F766E; margin: 14pt 0 5pt;
+        padding-bottom: 3pt; border-bottom: 1.5pt solid #E0E8E6;
+        break-after: avoid;
+    }
+    h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+    p { margin: 0 0 7pt; }
+    ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+    li { margin-bottom: 2pt; }
+    code {
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 9pt; background: #EEF2F1; padding: 0 3pt; border-radius: 3pt;
+    }
+    pre {
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 8.2pt; line-height: 1.38;
+        background: #F4F7F6; border: 1pt solid #E0E8E6; border-left: 3pt solid #0F766E;
+        border-radius: 4pt; padding: 6pt 8pt; margin: 3pt 0 8pt;
+        white-space: pre-wrap; break-inside: avoid;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .label { font-size: 8.5pt; color: #5B6C69; margin: 6pt 0 0; }
+    table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+    th, td { border: 1pt solid #E0E8E6; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+    th { background: #E6F4F1; font-weight: 600; }
+    .sampul { border-bottom: 2pt solid #0F766E; padding-bottom: 10pt; margin-bottom: 12pt; }
+    .sampul .sub { font-size: 12pt; color: #5B6C69; margin: 0 0 10pt; }
+    .identitas td { border: none; padding: 1pt 10pt 1pt 0; font-size: 10pt; }
+    .identitas td:first-child { color: #5B6C69; width: 110pt; }
+    .catatan {
+        background: #E6F4F1; border-radius: 4pt; padding: 7pt 10pt; margin: 6pt 0 10pt;
+        font-size: 9.8pt; break-inside: avoid;
+    }
+    .alur { margin: 6pt 0 10pt; break-inside: avoid; }
+    .kotak {
+        border: 1.2pt solid #0F766E; border-radius: 5pt; padding: 3pt 8pt;
+        background: #FFFFFF; font-size: 9pt; line-height: 1.35; text-align: center;
+        width: 78%; margin: 0 auto;
+    }
+    .kotak.pilih { border-style: dashed; background: #FDF3E3; border-color: #B45309; }
+    .kotak.hasil { background: #E8F6EC; border-color: #15803D; }
+    .kotak.gagal { background: #FDECEA; border-color: #B42318; }
+    .kotak b { display: block; font-size: 9.3pt; }
+    .panah { text-align: center; color: #0F766E; font-size: 8pt; line-height: 1; margin: 1pt 0; }
+    .cabang { display: flex; gap: 8pt; justify-content: center; }
+    .cabang .kotak { width: auto; flex: 1; margin: 0; }
+    .halaman-baru { break-before: page; }
+    .kecil { font-size: 9pt; color: #5B6C69; }
+</style>
+</head>
+<body>
+
+<div class="sampul">
+    <h1>Dokumentasi Alur Logika Kode Aplikasi Nakesa</h1>
+    <p class="sub">Tugas Pekan Demo Modul 5: Device Access</p>
+    <table class="identitas">
+        <tr><td>Nama</td><td>Aditiya Al Bayhaqy</td></tr>
+        <tr><td>NIM</td><td>202410370110502</td></tr>
+        <tr><td>Kelompok</td><td>Sigit, Bayhaqy, Aditya</td></tr>
+        <tr><td>Bagian Aditya</td><td>Halaman Profil (<code>app/(tabs)/profil.tsx</code>)</td></tr>
+        <tr><td>Repository</td><td>github.com/DevJamHub/NakesaMobile (branch <code>fitur-profil-perangkat</code>)</td></tr>
+        <tr><td>Teknologi</td><td>Expo SDK 58, Expo Router, TypeScript, Supabase</td></tr>
+    </table>
+</div>
+
+<h2>1. Gambaran singkat</h2>
+<p>Nakesa adalah aplikasi untuk pasien yang ingin mencari praktik tenaga kesehatan lalu membuat janji temu. Halaman <b>Profil</b> menampilkan data pasien dan akun yang sedang masuk. Setiap modul menambah satu lapisan pada halaman ini:</p>
+<table>
+    <tr><th style="width:18%">Modul</th><th>Yang ada di halaman Profil</th></tr>
+    <tr><td>1 dan 2</td><td>Tampilan Profil: Avatar, nama, email, baris info (<code>InfoRow</code>), tombol Ubah profil dan Ubah kata sandi, card kunci aplikasi, card privasi, tombol Keluar.</td></tr>
+    <tr><td>3</td><td>Data pasien diambil dari External API (<code>api/pasien.json</code>) dengan <code>fetch()</code> lewat <code>ambilPasien()</code>, dengan keadaan Memuat dan Gagal memuat data.</td></tr>
+    <tr><td>4</td><td>Nama dan email memakai akun Supabase dari <code>useAuth()</code>. Tombol Keluar memanggil <code>signOut()</code>.</td></tr>
+    <tr><td>5</td><td>Tombol <b>Ganti foto profil</b> (<code>expo-image-picker</code>) dan card <b>Dokumen kesehatan</b> (<code>expo-document-picker</code>).</td></tr>
+</table>
+<p>Dokumen ini menjelaskan urutan kerja kode, mulai dari halaman Profil dibuka sampai kedua fitur perangkat selesai dijalankan. Bagian 2 dan 3 menjelaskan alur yang sudah ada sebelum Modul 5. Bagian 4 sampai 8 membahas fitur Modul 5 secara rinci.</p>
+
+<h3>Kriteria Modul 5 dan letaknya</h3>
+<table>
+    <tr><th style="width:42%">Kriteria (bobot)</th><th>Letak kode</th></tr>
+    <tr><td>Library Expo Device Access dari modul (10%)</td><td><code>expo-document-picker</code>, function <code>pilihDokumen()</code> di <code>functions/dokumen.ts</code></td></tr>
+    <tr><td>Library Expo Device Access lain (10%)</td><td><code>expo-image-picker</code>, function <code>pilihFotoProfil()</code> di <code>functions/fotoProfil.ts</code></td></tr>
+    <tr><td>PDF alur logika kode (10%)</td><td>Dokumen ini, <code>docs/Modul5-Aditya-Alur-Logika.pdf</code></td></tr>
+</table>
+
+<h3>Daftar file yang dibahas</h3>
+<table>
+    <tr><th style="width:38%">File</th><th>Isi</th></tr>
+    <tr><td><code>app/(tabs)/profil.tsx</code></td><td>Halaman Profil: state, <code>gantiFoto()</code>, <code>unggahDokumen()</code>, card Dokumen kesehatan.</td></tr>
+    <tr><td><code>functions/fotoProfil.ts</code> (baru)</td><td><code>pilihFotoProfil()</code> (expo-image-picker).</td></tr>
+    <tr><td><code>functions/dokumen.ts</code> (baru)</td><td><code>pilihDokumen()</code>, <code>formatUkuranFile()</code>, <code>namaJenisFile()</code> (expo-document-picker).</td></tr>
+    <tr><td><code>types/dokumen.ts</code> (baru)</td><td><code>interface DokumenKesehatan</code>.</td></tr>
+    <tr><td><code>functions/profil.ts</code></td><td><code>ambilPasien()</code>, <code>buatInfoProfil()</code>, <code>konfirmasiKeluar()</code> (Modul 3 dan 4).</td></tr>
+    <tr><td><code>app.json</code>, <code>package.json</code></td><td>Pesan izin galeri iPhone dan dua package baru.</td></tr>
+</table>
+
+<h2>2. Alur besar aplikasi sampai halaman Profil</h2>
+<div class="alur">
+    <div class="kotak"><b>App dibuka</b><code>RootLayout</code> membungkus semua halaman dengan <code>AuthProvider</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak pilih"><b>Route guard (PenjagaHalaman)</b>Sudah masuk?</div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak gagal"><b>Belum</b><code>router.replace("/masuk")</code></div>
+        <div class="kotak hasil"><b>Sudah</b>Tampilkan tab bawah</div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Tab Profil ditekan</b><code>HalamanProfil</code> dirender, <code>useEffect</code> memanggil <code>muatPasien()</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Data pasien datang</b>Avatar, nama, email, dan baris info tampil</div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak"><b>"Ganti foto profil"</b><code>gantiFoto()</code> → galeri</div>
+        <div class="kotak"><b>"Pilih dokumen"</b><code>unggahDokumen()</code> → pemilih file</div>
+    </div>
+</div>
+
+<h2>3. Alur memuat data Profil (Modul 3 dan 4)</h2>
+<p>Saat halaman dibuka, <code>useEffect</code> dengan dependency <code>[]</code> menjalankan <code>muatPasien()</code> satu kali. Function ini menunggu Promise dari <code>ambilPasien()</code>. Kalau di-<code>resolve()</code>, object <code>Pasien</code> disimpan ke state. Kalau di-<code>reject()</code>, pesan gagal disimpan dan halaman menampilkan <code>EmptyState</code>.</p>
+<p class="label">app/(tabs)/profil.tsx</p>
+<pre><code>    // 2.2: Effect Ambil Data Pasien (Modul 3)
+    useEffect(() =&gt; {
+        const muatPasien = async () =&gt; { // [3]
+            try {
+                const hasil = await ambilPasien();
+                setDataPasien(hasil);
+            } catch (pesan) {
+                setPesanGagal(String(pesan));
+            }
+            setSedangMemuat(false);
+        };
+        muatPasien();
+    }, []);</code></pre>
+<p>Nama dan email diambil dari akun Supabase yang sedang masuk (<code>useAuth()</code>). Kalau kosong, operator <code>??</code> memakai data dari API. Foto Avatar memakai foto baru dari galeri kalau ada (Modul 5), kalau tidak memakai foto dari API:</p>
+<p class="label">app/(tabs)/profil.tsx</p>
+<pre><code>const nama: string = user?.user_metadata?.full_name ?? dataPasien.namaLengkap;
+const email = user?.email ?? dataPasien.email;
+...
+&lt;Avatar ukuran={96} foto={fotoBaru ?? dataPasien.foto} nama={nama} /&gt;</code></pre>
+
+<h2 class="halaman-baru">4. Fitur Modul 5 (1): Ganti foto profil dengan expo-image-picker</h2>
+<p><code>expo-image-picker</code> membuka galeri foto bawaan HP. Library ini dipilih sebagai library akses perangkat "lain" karena bukan location, camera, atau document-picker, dan jalan di Expo Go maupun di web.</p>
+<div class="alur">
+    <div class="kotak"><b>Tombol "Ganti foto profil" ditekan</b><code>gantiFoto()</code> memanggil <code>pilihFotoProfil()</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>launchImageLibraryAsync()</b>Galeri HP terbuka (hanya foto), lalu layar potong persegi</div>
+    <div class="panah">▼</div>
+    <div class="kotak pilih"><b>hasil.canceled?</b></div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak gagal"><b>Ya (Cancel)</b><code>return undefined</code>, foto tidak berubah</div>
+        <div class="kotak hasil"><b>Tidak</b><code>return hasil.assets[0].uri</code></div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak hasil"><b>setFotoBaru(uri)</b>Halaman dirender ulang, Avatar menampilkan foto bulat</div>
+</div>
+<p class="label">functions/fotoProfil.ts</p>
+<pre><code>export async function pilihFotoProfil(): Promise&lt;string | undefined&gt; {
+    const hasil = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: [&quot;images&quot;],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+    }); // [2]
+
+    if (hasil.canceled) {
+        return undefined; // [3]
+    }
+
+    return hasil.assets[0].uri; // [4]
+}</code></pre>
+<table>
+    <tr><th style="width:26%">Opsi</th><th>Arti</th></tr>
+    <tr><td><code>mediaTypes: ["images"]</code></td><td>Hanya foto yang bisa dipilih, video tidak.</td></tr>
+    <tr><td><code>allowsEditing: true</code></td><td>Muncul layar potong (crop) setelah foto dipilih.</td></tr>
+    <tr><td><code>aspect: [1, 1]</code></td><td>Potongan persegi, supaya pas di Avatar yang bulat.</td></tr>
+    <tr><td><code>quality: 0.7</code></td><td>Ukuran file diperkecil (1 = kualitas asli).</td></tr>
+</table>
+
+<h2>5. Fitur Modul 5 (2): Dokumen kesehatan dengan expo-document-picker</h2>
+<p><code>expo-document-picker</code> adalah library dari modul (sama seperti di codelab). Di Profil, pasien bisa memilih hasil lab atau surat dokter (PDF atau gambar) untuk ditunjukkan saat janji temu. Data mentah dari library diubah menjadi teks siap tampil oleh <code>pilihDokumen()</code>.</p>
+<div class="alur">
+    <div class="kotak"><b>Tombol "Pilih dokumen" ditekan</b><code>unggahDokumen()</code> memanggil <code>pilihDokumen()</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>getDocumentAsync()</b>Pemilih file HP terbuka, hanya PDF dan gambar</div>
+    <div class="panah">▼</div>
+    <div class="kotak pilih"><b>hasil.canceled?</b></div>
+    <div class="panah">▼</div>
+    <div class="cabang">
+        <div class="kotak gagal"><b>Ya (Cancel)</b><code>return undefined</code>, card tidak berubah</div>
+        <div class="kotak hasil"><b>Tidak</b><code>berkas = hasil.assets[0]</code></div>
+    </div>
+    <div class="panah">▼</div>
+    <div class="kotak"><b>Ubah data mentah</b><code>formatUkuranFile(size)</code> dan <code>namaJenisFile(mimeType)</code></div>
+    <div class="panah">▼</div>
+    <div class="kotak hasil"><b>setDokumen(...)</b>Card menampilkan Nama file, Ukuran, Jenis. Tombol menjadi "Ganti dokumen"</div>
+</div>
+<p class="label">functions/dokumen.ts</p>
+<pre><code>export async function pilihDokumen(): Promise&lt;DokumenKesehatan | undefined&gt; {
+    const hasil = await DocumentPicker.getDocumentAsync({
+        type: [&quot;application/pdf&quot;, &quot;image/*&quot;],
+        copyToCacheDirectory: true,
+    }); // [2]
+
+    if (hasil.canceled) {
+        return undefined; // [3]
+    }
+
+    const berkas = hasil.assets[0]; // [4]
+
+    return {
+        nama: berkas.name,
+        ukuran: formatUkuranFile(berkas.size),
+        jenis: namaJenisFile(berkas.mimeType),
+    }; // [5]
+}</code></pre>
+<p><b>Sebelum → sesudah</b> (contoh memilih file hasil lab):</p>
+<pre><code>Data dari library : { name: "hasil-lab.pdf", size: 251187, mimeType: "application/pdf", uri: "file:///..." }
+Hasil pilihDokumen: { nama: "hasil-lab.pdf", ukuran: "245.3 KB", jenis: "PDF" }</code></pre>
+<p class="label">functions/dokumen.ts</p>
+<pre><code>export function formatUkuranFile(byte?: number): string {
+    if (byte === undefined) {
+        return &quot;Tidak diketahui&quot;;
+    }
+    if (byte &lt; 1024 * 1024) {
+        return `${(byte / 1024).toFixed(1)} KB`;
+    }
+    return `${(byte / (1024 * 1024)).toFixed(1)} MB`; // [6]
+}
+
+// 1.4: namaJenisFile
+export function namaJenisFile(mimeType?: string): string {
+    if (mimeType === &quot;application/pdf&quot;) {
+        return &quot;PDF&quot;;
+    }
+    if (mimeType?.startsWith(&quot;image/&quot;)) {
+        return &quot;Gambar&quot;;
+    }
+    return &quot;Tidak diketahui&quot;; // [7]
+}</code></pre>
+
+<h2 class="halaman-baru">6. Penjelasan kode langkah demi langkah di halaman Profil</h2>
+<h3>6.1 State Modul 5</h3>
+<p class="label">app/(tabs)/profil.tsx</p>
+<pre><code>    const [fotoBaru, setFotoBaru] = useState&lt;string | undefined&gt;(undefined); // [9]
+    const [dokumen, setDokumen] = useState&lt;DokumenKesehatan | undefined&gt;(undefined);</code></pre>
+<p><code>fotoBaru</code> berisi alamat file foto dari galeri, <code>dokumen</code> berisi object <code>DokumenKesehatan</code>. Keduanya awalnya <code>undefined</code>, artinya belum ada foto baru dan belum ada dokumen.</p>
+<h3>6.2 Function untuk tombol (async function buatan sendiri)</h3>
+<p class="label">app/(tabs)/profil.tsx</p>
+<pre><code>    // 2.3: Ganti Foto Profil (Modul 5, expo-image-picker)
+    const gantiFoto = async () =&gt; {
+        try {
+            const uriFoto = await pilihFotoProfil();
+            if (uriFoto !== undefined) {
+                setFotoBaru(uriFoto);
+            }
+        } catch {
+            tampilkanPesan(&quot;Galeri foto tidak bisa dibuka. Coba lagi.&quot;);
+        }
+    }; // [10]
+
+    // 2.4: Unggah Dokumen Kesehatan (Modul 5, expo-document-picker)
+    const unggahDokumen = async () =&gt; {
+        try {
+            const hasil = await pilihDokumen();
+            if (hasil !== undefined) {
+                setDokumen(hasil);
+            }
+        } catch {
+            tampilkanPesan(&quot;Dokumen tidak bisa dibuka. Coba lagi.&quot;);
+        }
+    }; // [11]</code></pre>
+<ol>
+    <li><code>async</code> dan <code>await</code> dipakai karena kode harus menunggu pengguna memilih atau membatalkan di layar sistem.</li>
+    <li>Pengecekan <code>!== undefined</code> membedakan "file dipilih" dari "Cancel". Kalau Cancel, state tidak diubah.</li>
+    <li><code>setFotoBaru()</code> dan <code>setDokumen()</code> mengubah state, lalu React menggambar ulang halaman dengan data baru.</li>
+    <li><code>try/catch</code> menangkap error yang tidak terduga, supaya app tidak crash dan pengguna melihat pesan lewat <code>tampilkanPesan()</code>.</li>
+</ol>
+<h3>6.3 Tampilan card Dokumen kesehatan</h3>
+<p class="label">app/(tabs)/profil.tsx</p>
+<pre><code>            {/* 3.6: Card Dokumen Kesehatan (Modul 5) */}
+            &lt;View style={profilStyles.card}&gt;
+                &lt;Text style={profilStyles.judulCard}&gt;Dokumen kesehatan&lt;/Text&gt;
+                {dokumen === undefined ? (
+                    &lt;Text style={profilStyles.keterangan}&gt;Simpan hasil lab atau surat dokter (PDF atau gambar) untuk ditunjukkan saat janji temu.&lt;/Text&gt;
+                ) : (
+                    &lt;&gt;
+                        &lt;InfoRow ikon=&quot;document-text-outline&quot; label=&quot;Nama file&quot; nilai={dokumen.nama} /&gt;
+                        &lt;InfoRow ikon=&quot;folder-outline&quot; label=&quot;Ukuran&quot; nilai={dokumen.ukuran} /&gt;
+                        &lt;InfoRow ikon=&quot;pricetag-outline&quot; label=&quot;Jenis&quot; nilai={dokumen.jenis} /&gt;
+                    &lt;/&gt;
+                )}{/*[13]*/}
+                &lt;Tombol
+                    judul={dokumen === undefined ? &quot;Pilih dokumen&quot; : &quot;Ganti dokumen&quot;}
+                    jenis=&quot;polos&quot;
+                    ikon=&quot;cloud-upload-outline&quot;
+                    onPress={unggahDokumen}
+                /&gt;
+            &lt;/View&gt;</code></pre>
+<p>Ternary <code>dokumen === undefined ? ... : ...</code> memilih isi card: keterangan awal kalau belum ada dokumen, atau tiga <code>InfoRow</code> kalau sudah ada. Teks tombol ikut berganti dengan ternary yang sama.</p>
+
+<h2>7. Tabel keadaan tampilan</h2>
+<table>
+    <tr><th style="width:30%">Keadaan</th><th>Avatar</th><th>Card Dokumen kesehatan</th></tr>
+    <tr><td>Halaman baru dibuka</td><td>Foto dari API, atau inisial "BS" kalau kosong</td><td>Keterangan awal, tombol <code>Pilih dokumen</code></td></tr>
+    <tr><td>Foto dipilih</td><td>Foto bulat dari galeri</td><td>Tidak berubah</td></tr>
+    <tr><td>Galeri dibuka lalu Cancel</td><td>Tetap seperti sebelumnya</td><td>Tidak berubah</td></tr>
+    <tr><td>Dokumen dipilih</td><td>Tidak berubah</td><td>Nama file, Ukuran, Jenis. Tombol <code>Ganti dokumen</code></td></tr>
+    <tr><td>Pemilih file dibuka lalu Cancel</td><td>Tidak berubah</td><td>Tetap seperti sebelumnya</td></tr>
+    <tr><td>Library gagal (error)</td><td colspan="2">Pop-up <code>Galeri foto tidak bisa dibuka. Coba lagi.</code> atau <code>Dokumen tidak bisa dibuka. Coba lagi.</code></td></tr>
+    <tr><td>App ditutup lalu dibuka lagi</td><td colspan="2">Kembali ke keadaan awal, karena foto dan dokumen hanya disimpan di state (belum ada penyimpanan file di database).</td></tr>
+</table>
+
+<h2>8. Izin, penanganan kesalahan, dan perbedaan platform</h2>
+<ul>
+    <li><b>Izin.</b> Kedua library tidak perlu meminta izin lebih dulu, karena pengguna sendiri yang memilih foto atau file di layar sistem (galeri dan aplikasi Files). Pesan izin galeri tetap ditulis di <code>app.json</code> (plugin <code>expo-image-picker</code>, <code>photosPermission</code>) untuk build aplikasi sungguhan.</li>
+    <li><b>Cancel bukan error.</b> Kalau pengguna membatalkan, library mengembalikan <code>canceled: true</code>, dan function mengembalikan <code>undefined</code>. Halaman tidak menampilkan pesan apa pun.</li>
+    <li><b>Error.</b> Kalau library gagal membuka galeri atau pemilih file, <code>await</code> melempar error yang ditangkap <code>catch</code> di halaman, lalu <code>tampilkanPesan()</code> menampilkan pop-up (di web memakai <code>window.alert</code>).</li>
+    <li><b>Web.</b> Kedua library juga jalan di browser: galeri dan pemilih dokumen menjadi jendela pemilih file, sesuai aturan kelompok bahwa halaman tetap jalan di web.</li>
+    <li><b>Struktur kode.</b> Pemanggilan library ditaruh di <code>functions/</code>, halaman hanya memanggil function itu (ATURAN.md, Batasan Modul 5). Function, type, dan style didaftarkan di bagian Aditya pada <code>index.ts</code> supaya tidak bentrok saat merge.</li>
+</ul>
+
+<h2>9. Cara mencoba saat demo</h2>
+<ol>
+    <li>Jalankan <code>npx expo start --go --tunnel</code>, buka di Expo Go, lalu masuk dengan akun Supabase.</li>
+    <li>Buka tab <b>Profil</b>. Data pasien tampil setelah Memuat, dan Avatar menampilkan inisial.</li>
+    <li>Tekan <b>Ganti foto profil</b>, pilih foto, potong, lalu <i>Choose</i>. Avatar berganti menjadi foto.</li>
+    <li>Tekan <b>Pilih dokumen</b>, pilih file PDF atau gambar dari aplikasi Files. Card menampilkan nama file, ukuran, dan jenis.</li>
+    <li>Tekan tombol lagi lalu <i>Cancel</i> untuk menunjukkan bahwa data lama tidak berubah.</li>
+</ol>
+
+<h2>10. Ringkasan</h2>
+<div class="catatan">
+    <p style="margin:0">Alur kedua fitur sama: tombol ditekan → async function di halaman (<code>gantiFoto()</code> atau <code>unggahDokumen()</code>) → function di <code>functions/</code> memanggil library Expo (<code>launchImageLibraryAsync()</code> atau <code>getDocumentAsync()</code>) → cek <code>canceled</code> → ambil <code>assets[0]</code> → state diisi → halaman dirender ulang. Fitur ini memakai dua library akses perangkat (<code>expo-document-picker</code> dari modul dan <code>expo-image-picker</code> sebagai library lain), dan melengkapi data Profil dari Modul 3 dan 4 dengan data dari perangkat pengguna.</p>
+</div>
+<p class="kecil">Referensi: dokumentasi Expo SDK 58, <i>docs.expo.dev/versions/v58.0.0/sdk/document-picker</i> dan <i>docs.expo.dev/versions/v58.0.0/sdk/imagepicker</i>; Modul 5 Pemrograman Mobile.</p>
+
+</body>
+</html>
