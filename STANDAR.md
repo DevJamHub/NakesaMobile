@@ -126,7 +126,7 @@ Ikon yang dipakai app lama: `search`, `location-outline`, `calendar-outline`, `t
 
 Ikon tambahan Modul 3: `cloud-offline-outline` (tampilan gagal memuat data).
 
-Ikon tambahan Modul 5: `locate-outline` (koordinat GPS).
+Ikon tambahan Modul 5: `locate-outline` (koordinat GPS). Profil (Aditya): `image-outline` (ganti foto), `cloud-upload-outline` (pilih dokumen), `document-text-outline` (nama file), `folder-outline` (ukuran), `pricetag-outline` (jenis file).
 
 ## 7. Bahasa dan teks baku
 
@@ -181,6 +181,17 @@ Teks tambahan Modul 5 (card lokasi di Detail Praktik):
 | Hasil cek kota (bodyStrong) | `Praktik ini ada di kota Anda.`, `Praktik ini ada di luar kota Anda.`, `Kota Anda belum diketahui.` |
 | Pesan gagal (small, warna danger) | izin ditolak: `Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan HP Anda.`, GPS gagal: `Lokasi tidak bisa diambil. Pastikan GPS menyala, lalu coba lagi.` |
 | Pop-up izin lokasi iPhone (`app.json`) | `Nakesa memakai lokasi Anda untuk mengecek apakah praktik ada di kota Anda.` |
+
+Teks tambahan Modul 5 (Profil, Aditya):
+
+| Tempat | Teks |
+|---|---|
+| Tombol foto | `Ganti foto profil` (kedua, `image-outline`), di atas `Ubah profil` |
+| Judul card (h3) dan keterangan awal (small) | `Dokumen kesehatan`, `Simpan hasil lab atau surat dokter (PDF atau gambar) untuk ditunjukkan saat janji temu.` |
+| Label baris info | `Nama file`, `Ukuran` (misalnya `245.3 KB`), `Jenis` (`PDF`, `Gambar`, atau `Tidak diketahui`) |
+| Tombol dokumen | `Pilih dokumen`, setelah ada dokumen `Ganti dokumen` (polos, `cloud-upload-outline`) |
+| Pesan gagal (pop-up) | `Galeri foto tidak bisa dibuka. Coba lagi.`, `Dokumen tidak bisa dibuka. Coba lagi.` |
+| Pop-up izin galeri iPhone (`app.json`) | `Nakesa membuka galeri untuk memilih foto profil Anda.` |
 
 ## 8. Data profesi
 

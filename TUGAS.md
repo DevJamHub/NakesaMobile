@@ -10,7 +10,22 @@ Modul 5 memakai fitur perangkat lewat library Expo. Hasil Modul 1 sampai 4 harus
 | Satu library Expo Device Access lain, bukan location, camera, atau document-picker (10%) | `expo-haptics` di `functions/getar.ts`: `notificationAsync()` dengan pola `Success` dan `Error` |
 | PDF 5–10 halaman tentang alur logika kode (10%) | `docs/Modul5-Sigit-Alur-Logika.pdf` |
 
-Bagian Bayhaqy dan Aditya menyusul.
+| Kriteria (bobot) | Aditya (Bayhaqy) |
+|---|---|
+| Satu library Expo Device Access dari modul (10%) | `expo-document-picker` di `functions/dokumen.ts`: `getDocumentAsync()`, cek `canceled`, ambil `assets[0]` |
+| Satu library Expo Device Access lain, bukan location, camera, atau document-picker (10%) | `expo-image-picker` di `functions/fotoProfil.ts`: `launchImageLibraryAsync()` |
+| PDF 5–10 halaman tentang alur logika kode (10%) | `docs/Modul5-Aditya-Alur-Logika.pdf` |
+
+Bayhaqy dan Aditya orang yang sama, jadi demonya satu, di halaman Profil.
+
+## Aditya: foto profil dan Dokumen kesehatan di Profil
+
+1. Tombol `Ganti foto profil` membuka galeri (`pilihFotoProfil()`). Foto yang dipilih langsung tampil di Avatar. Kalau Cancel, foto tidak berubah.
+2. Card `Dokumen kesehatan` dengan tombol `Pilih dokumen` membuka pemilih file (`pilihDokumen()`), hanya PDF dan gambar. Setelah dipilih, tampil `Nama file`, `Ukuran`, dan `Jenis`, dan tombol menjadi `Ganti dokumen`.
+3. Kedua library tidak butuh izin terpisah, karena pengguna sendiri yang memilih di layar sistem. Error ditangkap `catch` dan ditampilkan dengan `tampilkanPesan`.
+4. Foto dan dokumen hanya disimpan di state selama app terbuka (belum ada penyimpanan file di database). Keduanya juga jalan di web.
+
+Teks dan ikon baru ada di STANDAR bagian 6 dan 7.
 
 ## Sigit: card Lokasi Anda di Detail Praktik
 
